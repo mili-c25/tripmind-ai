@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ✈️ TripMind AI
 
-## Getting Started
+### Your journey, intelligently planned.
 
-First, run the development server:
+TripMind AI is an AI-powered travel planning platform designed to simplify trip planning and create personalized travel experiences.
+
+The goal is to help travellers organize their journeys based on their destinations, budgets, travel dates, preferences, and interests.
+
+## 🌍 Project Overview
+
+Planning a trip involves researching destinations, organizing travel dates, estimating expenses, and deciding what to explore.
+
+TripMind AI aims to bring these activities together through a modern, intuitive platform.
+
+## ✨ Current Features
+
+- **Premium Landing Page:** A modern travel-inspired homepage with destination highlights.
+- **Responsive Navigation:** Navigation between application sections.
+- **Trip Planning Interface:** A dedicated planner for entering destination, departure city, travel dates, number of travellers, and budget.
+- **Travel Preferences:** Options for selecting travel styles and adding trip requirements.
+- **Modern UI:** A consistent forest-green and warm-cream visual theme.
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js | React framework and application routing |
+| React | User interface development |
+| TypeScript | Type-safe development |
+| Tailwind CSS | Styling and responsive layouts |
+
+## 🚀 Planned Features
+
+- AI-generated personalized travel itineraries.
+- Day-by-day travel schedules.
+- Intelligent budget estimation.
+- Destination and attraction recommendations.
+- Restaurant and activity suggestions.
+- Interactive maps and route planning.
+- Save and manage planned trips.
+
+## 📂 Project Structure
+
+```text
+tripmind-ai/
+├── src/
+│   └── app/
+│       ├── components/
+│       │   └── Navbar.tsx
+│       ├── plan/
+│       │   └── page.tsx
+│       ├── page.tsx
+│       ├── layout.tsx
+│       └── globals.css
+├── public/
+├── package.json
+└── README.md
+```
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+### Installation
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/mili-c25/tripmind-ai.git
+```
+
+2. Navigate to the project directory:
+
+```bash
+cd tripmind-ai
+```
+
+3. Install dependencies:
+
+```bash
+npm install
+```
+
+4. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5. Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🗺️ Development Status
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+TripMind AI is currently under active development.
 
-## Learn More
+The landing page and initial trip-planning interface have been implemented. Form functionality, AI integration, itinerary generation, and additional application features are part of the upcoming development roadmap.
 
-To learn more about Next.js, take a look at the following resources:
+## 🎯 Project Goal
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To build a complete, user-friendly AI travel planning platform that transforms travel ideas into personalized and organized journeys.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Built with curiosity and a passion for technology.** ✨
