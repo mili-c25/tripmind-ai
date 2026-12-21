@@ -1,108 +1,169 @@
 # ✈️ TripMind AI
 
-### Your journey, intelligently planned.
+### Your Personal AI-Powered Travel Planner
 
-TripMind AI is an AI-powered travel planning platform designed to simplify trip planning and create personalized travel experiences.
+TripMind AI is an intelligent travel-planning web application designed to make trip planning simpler, smarter, and more personalised.
 
-The goal is to help travellers organize their journeys based on their destinations, budgets, travel dates, preferences, and interests.
+It aims to help users organise their journeys by combining destination details, travel preferences, budgets, and AI-powered itinerary generation into one platform.
 
-## 🌍 Project Overview
+🚧 **Project Status:** Frontend development in progress.
 
-Planning a trip involves researching destinations, organizing travel dates, estimating expenses, and deciding what to explore.
+---
 
-TripMind AI aims to bring these activities together through a modern, intuitive platform.
+## 📸 Project Preview
+
+### Homepage
+
+![TripMind AI Homepage](screenshots/homepage.png)
+
+### Trip Planner
+
+![TripMind AI Planner](screenshots/planner.png)
+
+---
+
+## 🌍 About the Project
+
+Planning a trip often involves researching destinations, managing budgets, choosing travel styles, and organising daily activities.
+
+TripMind AI aims to simplify this process through a single platform where users can provide their travel requirements and receive personalised travel plans.
+
+The project is being developed with a modern, responsive interface and will gradually integrate AI-powered travel recommendations.
+
+---
 
 ## ✨ Current Features
 
-- **Premium Landing Page:** A modern travel-inspired homepage with destination highlights.
-- **Responsive Navigation:** Navigation between application sections.
-- **Trip Planning Interface:** A dedicated planner for entering destination, departure city, travel dates, number of travellers, and budget.
-- **Travel Preferences:** Options for selecting travel styles and adding trip requirements.
-- **Modern UI:** A consistent forest-green and warm-cream visual theme.
+- Premium travel-focused homepage.
+- Interactive navigation interface.
+- Dedicated trip-planning page.
+- Travel destination input.
+- Departure city selection.
+- Travel date selection.
+- Traveller and budget fields.
+- Travel-style selection.
+- Additional travel preferences input.
+- Responsive-friendly UI design.
+
+*Note: The current implementation primarily covers the frontend interface. Functional trip generation and AI integration are planned for upcoming development.*
+
+---
 
 ## 🛠️ Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| Next.js | React framework and application routing |
-| React | User interface development |
+| Next.js | React framework |
+| React | UI development |
 | TypeScript | Type-safe development |
-| Tailwind CSS | Styling and responsive layouts |
+| Tailwind CSS | Styling |
+| JavaScript | Application logic |
+| Git & GitHub | Version control |
 
-## 🚀 Planned Features
+---
 
-- AI-generated personalized travel itineraries.
-- Day-by-day travel schedules.
-- Intelligent budget estimation.
-- Destination and attraction recommendations.
-- Restaurant and activity suggestions.
-- Interactive maps and route planning.
-- Save and manage planned trips.
+## 🗺️ Planned Features
+
+- [ ] Functional trip-planning form.
+- [ ] Form validation and error handling.
+- [ ] AI-powered personalised itinerary generation.
+- [ ] Day-wise travel itineraries.
+- [ ] Destination recommendations.
+- [ ] Estimated travel expenses and budget breakdown.
+- [ ] Save and manage planned trips.
+- [ ] My Trips dashboard.
+- [ ] Backend and AI integration.
+- [ ] Improved mobile responsiveness.
+
+---
 
 ## 📂 Project Structure
 
 ```text
 tripmind-ai/
+│
+├── public/
+│
+├── screenshots/
+│   ├── homepage.png
+│   └── planner.png
+│
 ├── src/
 │   └── app/
 │       ├── components/
 │       │   └── Navbar.tsx
+│       │
 │       ├── plan/
 │       │   └── page.tsx
+│       │
 │       ├── page.tsx
 │       ├── layout.tsx
 │       └── globals.css
-├── public/
+│
 ├── package.json
+├── package-lock.json
+├── tsconfig.json
 └── README.md
 ```
 
-## ⚙️ Getting Started
+---
 
-### Prerequisites
+## 🚀 Getting Started
 
-- Node.js
-- npm
-- Git
+Follow these steps to run the project locally.
 
-### Installation
-
-1. Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/mili-c25/tripmind-ai.git
 ```
 
-2. Navigate to the project directory:
+### 2. Navigate to the Project Directory
 
 ```bash
 cd tripmind-ai
 ```
 
-3. Install dependencies:
+### 3. Install Dependencies
 
 ```bash
 npm install
 ```
 
-4. Start the development server:
+### 4. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-5. Open http://localhost:3000 in your browser.
+### 5. Open in Browser
 
-## 🗺️ Development Status
+Visit:
 
-TripMind AI is currently under active development.
-
-The landing page and initial trip-planning interface have been implemented. Form functionality, AI integration, itinerary generation, and additional application features are part of the upcoming development roadmap.
-
-## 🎯 Project Goal
-
-To build a complete, user-friendly AI travel planning platform that transforms travel ideas into personalized and organized journeys.
+```text
+http://localhost:3000
+```
 
 ---
 
-**Built with curiosity and a passion for technology.** ✨
+## 📈 Development Roadmap
+
+The project is being developed in phases:
+
+1. **Frontend Development** – Building the homepage, navigation, and trip-planning interface.
+2. **Form Functionality** – Implementing state management and validation.
+3. **Itinerary Development** – Creating structured travel-plan results.
+4. **Trip Management** – Developing the My Trips dashboard.
+5. **AI Integration** – Connecting AI services for personalised travel planning.
+6. **Testing & Optimisation** – Improving performance, responsiveness, and user experience.
+
+---
+
+## 🎯 Project Goal
+
+The goal of TripMind AI is to build a smart and user-friendly travel companion that reduces the effort involved in planning trips and makes personalised travel planning more accessible.
+
+---
+
+### 💡 Built with curiosity, creativity, and a passion for technology.
+
