@@ -1,7 +1,119 @@
 
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Navbar from "../components/Navbar";
 
+type TripFormData = {
+  destination: string;
+  departureCity: string;
+  departureDate: string;
+  returnDate: string;
+  travellers: string;
+  budget: string;
+  travelStyle: string;
+  preferences: string;
+};
+
 export default function PlanPage() {
+  const router = useRouter();
+
+  const [formData, setFormData] = useState<TripFormData>({
+    destination: "",
+    departureCity: "",
+    departureDate: "",
+    returnDate: "",
+    travellers: "",
+    budget: "",
+    travelStyle: "",
+    preferences: "",
+  });
+
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const handleChange = (
+    event: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
+  ) => {
+    const { name, value } = event.target;
+
+    setFormData((previousData) => ({
+      ...previousData,
+      [name]: value,
+    }));
+
+    setErrors([]);
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const newErrors: string[] = [];
+
+    if (!formData.destination.trim()) {
+      newErrors.push("Please enter your destination.");
+    }
+
+    if (!formData.departureCity.trim()) {
+      newErrors.push("Please enter your departure city.");
+    }
+
+    if (!formData.departureDate) {
+      newErrors.push("Please select a departure date.");
+    }
+
+    if (!formData.returnDate) {
+      newErrors.push("Please select a return date.");
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (
+      formData.departureDate &&
+      new Date(`${formData.departureDate}T00:00:00`) < today
+    ) {
+      newErrors.push("Departure date cannot be in the past.");
+    }
+
+    if (
+      formData.departureDate &&
+      formData.returnDate &&
+      formData.returnDate <= formData.departureDate
+    ) {
+      newErrors.push("Return date must be after the departure date.");
+    }
+
+    if (!formData.travellers) {
+      newErrors.push("Please select the number of travellers.");
+    }
+
+    if (
+      formData.budget &&
+      (!Number.isFinite(Number(formData.budget)) ||
+        Number(formData.budget) <= 0)
+    ) {
+      newErrors.push("Please enter a valid budget greater than zero.");
+    }
+
+    if (!formData.travelStyle) {
+      newErrors.push("Please select your preferred travel style.");
+    }
+
+    if (newErrors.length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    // Save trip details temporarily in the browser
+    sessionStorage.setItem("tripmindTrip", JSON.stringify(formData));
+
+    // Navigate to the results page
+    router.push("/results");
+  };
+
   return (
     <main className="min-h-screen bg-[#F8F5ED]">
       <Navbar />
@@ -36,7 +148,7 @@ export default function PlanPage() {
             </p>
           </div>
 
-          <form className="space-y-8">
+          <form onSubmit={handleSubmit} className="space-y-8">
 
             {/* Destination */}
             <div>
@@ -46,6 +158,9 @@ export default function PlanPage() {
 
               <input
                 type="text"
+                name="destination"
+                value={formData.destination}
+                onChange={handleChange}
                 placeholder="Enter your dream destination..."
                 className="w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#183F32] outline-none focus:border-[#A18A5A] transition"
               />
@@ -59,6 +174,9 @@ export default function PlanPage() {
 
               <input
                 type="text"
+                name="departureCity"
+                value={formData.departureCity}
+                onChange={handleChange}
                 placeholder="Enter your departure city..."
                 className="w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#183F32] outline-none focus:border-[#A18A5A] transition"
               />
@@ -73,6 +191,9 @@ export default function PlanPage() {
 
                 <input
                   type="date"
+                  name="departureDate"
+                  value={formData.departureDate}
+                  onChange={handleChange}
                   className="w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#68766B] outline-none focus:border-[#A18A5A] transition"
                 />
               </div>
@@ -84,6 +205,9 @@ export default function PlanPage() {
 
                 <input
                   type="date"
+                  name="returnDate"
+                  value={formData.returnDate}
+                  onChange={handleChange}
                   className="w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#68766B] outline-none focus:border-[#A18A5A] transition"
                 />
               </div>
@@ -97,7 +221,9 @@ export default function PlanPage() {
                 </label>
 
                 <select
-                  defaultValue=""
+                  name="travellers"
+                  value={formData.travellers}
+                  onChange={handleChange}
                   className="w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#68766B] outline-none focus:border-[#A18A5A] transition"
                 >
                   <option value="" disabled>
@@ -119,6 +245,9 @@ export default function PlanPage() {
 
                 <input
                   type="number"
+                  name="budget"
+                  value={formData.budget}
+                  onChange={handleChange}
                   min="0"
                   placeholder="e.g. 50000"
                   className="w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#183F32] outline-none focus:border-[#A18A5A] transition"
@@ -133,7 +262,9 @@ export default function PlanPage() {
               </label>
 
               <select
-                defaultValue=""
+                name="travelStyle"
+                value={formData.travelStyle}
+                onChange={handleChange}
                 className="w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#68766B] outline-none focus:border-[#A18A5A] transition"
               >
                 <option value="" disabled>
@@ -156,16 +287,36 @@ export default function PlanPage() {
               </label>
 
               <textarea
+                name="preferences"
+                value={formData.preferences}
+                onChange={handleChange}
                 rows={4}
                 placeholder="Tell us about your preferences, interests or special requirements..."
                 className="w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#183F32] outline-none focus:border-[#A18A5A] transition resize-none"
               />
             </div>
 
+            {/* Validation Errors */}
+            {errors.length > 0 && (
+              <div className="rounded-xl border border-red-200 bg-red-50 p-5">
+                <p className="text-sm font-semibold text-red-700 mb-2">
+                  Please correct the following:
+                </p>
+
+                <ul className="list-disc pl-5 space-y-1">
+                  {errors.map((error, index) => (
+                    <li key={index} className="text-sm text-red-600">
+                      {error}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {/* Submit Button */}
             <div className="pt-4">
               <button
-                type="button"
+                type="submit"
                 className="w-full bg-[#183F32] hover:bg-[#285743] text-[#F8F5ED] py-4 rounded-xl text-base font-medium transition-all duration-300 hover:shadow-lg"
               >
                 Create My Travel Plan
