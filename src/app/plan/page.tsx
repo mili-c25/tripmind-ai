@@ -31,6 +31,7 @@ export default function PlanPage() {
   });
 
   const [errors, setErrors] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (
     event: React.ChangeEvent<
@@ -47,27 +48,34 @@ export default function PlanPage() {
     setErrors([]);
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     const newErrors: string[] = [];
 
+    // 1. Validate destination
     if (!formData.destination.trim()) {
       newErrors.push("Please enter your destination.");
     }
 
+    // 2. Validate departure city
     if (!formData.departureCity.trim()) {
       newErrors.push("Please enter your departure city.");
     }
 
+    // 3. Validate departure date
     if (!formData.departureDate) {
       newErrors.push("Please select a departure date.");
     }
 
+    // 4. Validate return date
     if (!formData.returnDate) {
       newErrors.push("Please select a return date.");
     }
 
+    // 5. Check departure date
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -78,6 +86,7 @@ export default function PlanPage() {
       newErrors.push("Departure date cannot be in the past.");
     }
 
+    // 6. Check return date
     if (
       formData.departureDate &&
       formData.returnDate &&
@@ -86,10 +95,12 @@ export default function PlanPage() {
       newErrors.push("Return date must be after the departure date.");
     }
 
+    // 7. Validate travellers
     if (!formData.travellers) {
       newErrors.push("Please select the number of travellers.");
     }
 
+    // 8. Validate budget
     if (
       formData.budget &&
       (!Number.isFinite(Number(formData.budget)) ||
@@ -98,20 +109,66 @@ export default function PlanPage() {
       newErrors.push("Please enter a valid budget greater than zero.");
     }
 
+    // 9. Validate travel style
     if (!formData.travelStyle) {
       newErrors.push("Please select your preferred travel style.");
     }
 
+    // Stop submission if validation fails
     if (newErrors.length > 0) {
       setErrors(newErrors);
       return;
     }
 
-    // Save trip details temporarily in the browser
-    sessionStorage.setItem("tripmindTrip", JSON.stringify(formData));
+    // 10. Send trip details to the itinerary backend
+    setIsSubmitting(true);
+    setErrors([]);
 
-    // Navigate to the results page
-    router.push("/results");
+    try {
+      const response = await fetch("/api/itinerary", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+
+      // Handle backend errors
+      if (!response.ok || !result.success) {
+        setErrors([
+          result.message || "Something went wrong. Please try again.",
+        ]);
+        return;
+      }
+
+      // 11. Store validated trip details
+      sessionStorage.setItem(
+        "tripmindTrip",
+        JSON.stringify(result.trip)
+      );
+
+      // 12. Store the itinerary response and generation status
+      sessionStorage.setItem(
+        "tripmindItinerary",
+        JSON.stringify({
+          mode: result.mode,
+          message: result.message,
+          itinerary: result.itinerary ?? null,
+          numberOfDays: result.numberOfDays ?? null,
+        })
+      );
+
+      // 13. Navigate to the results page
+      router.push("/results");
+    } catch {
+      setErrors([
+        "Unable to connect to the server. Please try again.",
+      ]);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -137,7 +194,6 @@ export default function PlanPage() {
       {/* Planner Form */}
       <section className="max-w-5xl mx-auto px-6 pb-20">
         <div className="bg-white rounded-3xl shadow-sm border border-[#E8E0D2] p-8 md:p-12">
-
           <div className="mb-10">
             <h2 className="text-2xl font-serif text-[#183F32] mb-2">
               Let's design your journey
@@ -149,7 +205,6 @@ export default function PlanPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-8">
-
             {/* Destination */}
             <div>
               <label className="block text-sm font-medium text-[#183F32] mb-3">
@@ -270,13 +325,27 @@ export default function PlanPage() {
                 <option value="" disabled>
                   Choose your travel style
                 </option>
-                <option value="adventure">Adventure & Exploration</option>
-                <option value="relaxation">Relaxation & Leisure</option>
-                <option value="culture">Culture & Heritage</option>
-                <option value="nature">Nature & Wildlife</option>
-                <option value="luxury">Luxury & Premium</option>
-                <option value="food">Food & Culinary Experiences</option>
-                <option value="mixed">A Little Bit of Everything</option>
+                <option value="adventure">
+                  Adventure & Exploration
+                </option>
+                <option value="relaxation">
+                  Relaxation & Leisure
+                </option>
+                <option value="culture">
+                  Culture & Heritage
+                </option>
+                <option value="nature">
+                  Nature & Wildlife
+                </option>
+                <option value="luxury">
+                  Luxury & Premium
+                </option>
+                <option value="food">
+                  Food & Culinary Experiences
+                </option>
+                <option value="mixed">
+                  A Little Bit of Everything
+                </option>
               </select>
             </div>
 
@@ -305,7 +374,10 @@ export default function PlanPage() {
 
                 <ul className="list-disc pl-5 space-y-1">
                   {errors.map((error, index) => (
-                    <li key={index} className="text-sm text-red-600">
+                    <li
+                      key={index}
+                      className="text-sm text-red-600"
+                    >
                       {error}
                     </li>
                   ))}
@@ -317,17 +389,24 @@ export default function PlanPage() {
             <div className="pt-4">
               <button
                 type="submit"
-                className="w-full bg-[#183F32] hover:bg-[#285743] text-[#F8F5ED] py-4 rounded-xl text-base font-medium transition-all duration-300 hover:shadow-lg"
+                disabled={isSubmitting}
+                className="w-full bg-[#183F32] hover:bg-[#285743] disabled:opacity-60 disabled:cursor-not-allowed text-[#F8F5ED] py-4 rounded-xl text-base font-medium transition-all duration-300 hover:shadow-lg"
               >
-                Create My Travel Plan
-                <span className="ml-3 text-[#D7B875]">✧</span>
+                {isSubmitting
+                  ? "Preparing Your Trip..."
+                  : "Create My Travel Plan"}
+
+                {!isSubmitting && (
+                  <span className="ml-3 text-[#D7B875]">
+                    ✧
+                  </span>
+                )}
               </button>
 
               <p className="text-center text-xs text-[#929B91] mt-4">
                 Your next unforgettable journey starts with one click.
               </p>
             </div>
-
           </form>
         </div>
       </section>

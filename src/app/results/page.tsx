@@ -16,26 +16,74 @@ type TripDetails = {
   preferences: string;
 };
 
+type ItineraryActivity = {
+  name: string;
+  category:
+    | "sightseeing"
+    | "adventure"
+    | "food"
+    | "culture"
+    | "relaxation"
+    | "shopping"
+    | "transport"
+    | "other";
+  location: string;
+  description: string;
+  startTime: string;
+  duration: string;
+  estimatedCost: number;
+};
+
 type ItineraryDay = {
-  day: number;
+  dayNumber: number;
   date: string;
   title: string;
   description: string;
-  activities: string[];
+  activities: ItineraryActivity[];
+};
+
+type GeneratedItinerary = {
+  destination: string;
+  tripSummary: string;
+  currency: string;
+  totalEstimatedCost: number;
+  days: ItineraryDay[];
+};
+
+type ItineraryResponse = {
+  mode: "validation_only" | "ai_generated";
+  message: string;
+  numberOfDays: number | null;
+  itinerary: GeneratedItinerary | null;
 };
 
 export default function ResultsPage() {
   const [trip, setTrip] = useState<TripDetails | null>(null);
 
-  useEffect(() => {
-    const savedTrip = sessionStorage.getItem("tripmindTrip");
+  const [itineraryResponse, setItineraryResponse] =
+    useState<ItineraryResponse | null>(null);
 
-    if (savedTrip) {
-      try {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    try {
+      const savedTrip = sessionStorage.getItem("tripmindTrip");
+      const savedItinerary = sessionStorage.getItem("tripmindItinerary");
+
+      if (savedTrip) {
         setTrip(JSON.parse(savedTrip) as TripDetails);
-      } catch {
-        setTrip(null);
       }
+
+      if (savedItinerary) {
+        setItineraryResponse(
+          JSON.parse(savedItinerary) as ItineraryResponse
+        );
+      }
+    } catch {
+      setTrip(null);
+      setItineraryResponse(null);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -63,7 +111,6 @@ export default function ResultsPage() {
     mixed: "A Little Bit of Everything",
   };
 
-  // Calculate trip duration.
   const getTripDuration = () => {
     if (!trip?.departureDate || !trip?.returnDate) {
       return { days: 0, nights: 0 };
@@ -73,132 +120,29 @@ export default function ResultsPage() {
     const returning = new Date(`${trip.returnDate}T00:00:00`);
 
     const difference = returning.getTime() - departure.getTime();
-    const nights = Math.round(
-      difference / (1000 * 60 * 60 * 24)
+    const nights = Math.round(difference / (1000 * 60 * 60 * 24));
+
+    return { days: nights + 1, nights };
+  };
+
+  // Wait until session storage has been read.
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-[#F8F5ED]">
+        <Navbar />
+
+        <section className="min-h-[75vh] flex flex-col items-center justify-center px-6 text-center">
+          <div className="w-10 h-10 border-4 border-[#E8E0D2] border-t-[#183F32] rounded-full animate-spin mb-5" />
+
+          <p className="text-[#68766B]">
+            Preparing your travel overview...
+          </p>
+        </section>
+      </main>
     );
+  }
 
-    return {
-      days: nights + 1,
-      nights,
-    };
-  };
-
-  // Create the demonstration itinerary.
-  const getItinerary = (): ItineraryDay[] => {
-    if (!trip) return [];
-
-    const { days } = getTripDuration();
-
-    if (days <= 0 || days > 30) return [];
-
-    const middleDayPlans = [
-      {
-        title: "Discover the Destination",
-        description:
-          "Spend the day exploring the destination and discovering its popular attractions.",
-        activities: [
-          "Explore popular sightseeing spots",
-          "Enjoy the local surroundings",
-          "Try a local restaurant or cafe",
-        ],
-      },
-      {
-        title: "Nature & Exploration",
-        description:
-          "Enjoy a day dedicated to exploring the natural beauty and surroundings of your destination.",
-        activities: [
-          "Explore scenic locations",
-          "Enjoy outdoor activities",
-          "Capture memorable travel photographs",
-        ],
-      },
-      {
-        title: "Local Culture & Experiences",
-        description:
-          "Discover the local lifestyle, culture and experiences of your destination.",
-        activities: [
-          "Visit local markets",
-          "Explore cultural attractions",
-          "Experience local food",
-        ],
-      },
-      {
-        title: "Relax & Enjoy",
-        description:
-          "Keep the day flexible and enjoy the destination at your own pace.",
-        activities: [
-          "Enjoy a relaxed morning",
-          "Explore nearby attractions",
-          "Spend time shopping or relaxing",
-        ],
-      },
-    ];
-
-    return Array.from({ length: days }, (_, index) => {
-      const date = new Date(`${trip.departureDate}T00:00:00`);
-      date.setDate(date.getDate() + index);
-
-      const formattedDate = date.toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      });
-
-      if (days === 1) {
-        return {
-          day: 1,
-          date: formattedDate,
-          title: "Explore Your Destination",
-          description:
-            "Enjoy a day discovering your destination before returning home.",
-          activities: [
-            "Explore nearby attractions",
-            "Enjoy local food",
-            "Capture memorable moments",
-          ],
-        };
-      }
-
-      if (index === 0) {
-        return {
-          day: index + 1,
-          date: formattedDate,
-          title: "Arrival & Local Exploration",
-          description:
-            `Arrive at ${trip.destination}, settle into your accommodation and get ready for your adventure.`,
-          activities: [
-            "Arrive and check in",
-            "Explore nearby surroundings",
-            "Enjoy a relaxed evening",
-          ],
-        };
-      }
-
-      if (index === days - 1) {
-        return {
-          day: index + 1,
-          date: formattedDate,
-          title: "Departure & Farewell",
-          description:
-            `Enjoy your final moments in ${trip.destination} before beginning your return journey.`,
-          activities: [
-            "Enjoy breakfast",
-            "Complete check-out",
-            "Begin your return journey",
-          ],
-        };
-      }
-
-      const plan = middleDayPlans[(index - 1) % middleDayPlans.length];
-
-      return {
-        day: index + 1,
-        date: formattedDate,
-        ...plan,
-      };
-    });
-  };
-
+  // Handle missing trip details.
   if (!trip) {
     return (
       <main className="min-h-screen bg-[#F8F5ED]">
@@ -230,9 +174,7 @@ export default function ResultsPage() {
   }
 
   const { days, nights } = getTripDuration();
-  const itinerary = getItinerary();
 
-  // Calculate the illustrative budget allocation.
   const budgetAmount = Number(trip.budget);
 
   const hasBudget =
@@ -243,39 +185,36 @@ export default function ResultsPage() {
   const accommodation = Math.round(budgetAmount * 0.4);
   const transportation = Math.round(budgetAmount * 0.25);
   const food = Math.round(budgetAmount * 0.2);
-  const activities =
+
+  const activitiesAmount =
     budgetAmount - accommodation - transportation - food;
 
   const budgetBreakdown = hasBudget
     ? [
-        {
-          name: "Accommodation",
-          percentage: 40,
-          amount: accommodation,
-        },
-        {
-          name: "Transportation",
-          percentage: 25,
-          amount: transportation,
-        },
-        {
-          name: "Food & Dining",
-          percentage: 20,
-          amount: food,
-        },
+        { name: "Accommodation", percentage: 40, amount: accommodation },
+        { name: "Transportation", percentage: 25, amount: transportation },
+        { name: "Food & Dining", percentage: 20, amount: food },
         {
           name: "Activities & Experiences",
           percentage: 15,
-          amount: activities,
+          amount: activitiesAmount,
         },
       ]
     : [];
+
+  const isAIGenerated =
+    itineraryResponse?.mode === "ai_generated" &&
+    itineraryResponse.itinerary !== null;
+
+  const generatedItinerary = isAIGenerated
+    ? itineraryResponse.itinerary
+    : null;
 
   return (
     <main className="min-h-screen bg-[#F8F5ED]">
       <Navbar />
 
-      {/* Heading */}
+      {/* Page Heading */}
       <section className="max-w-6xl mx-auto px-6 pt-16 pb-10">
         <p className="text-sm tracking-[4px] uppercase text-[#A18A5A] mb-4">
           Your journey starts here
@@ -293,7 +232,7 @@ export default function ResultsPage() {
         </p>
       </section>
 
-      {/* Trip Summary */}
+      {/* Trip Overview */}
       <section className="max-w-6xl mx-auto px-6 pb-16">
         <div className="bg-white rounded-3xl border border-[#E8E0D2] shadow-sm p-8 md:p-10">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
@@ -317,6 +256,7 @@ export default function ResultsPage() {
               <p className="text-xs uppercase tracking-widest text-[#849087] mb-2">
                 Departure from
               </p>
+
               <p className="text-lg font-medium text-[#183F32]">
                 {trip.departureCity}
               </p>
@@ -326,6 +266,7 @@ export default function ResultsPage() {
               <p className="text-xs uppercase tracking-widest text-[#849087] mb-2">
                 Departure date
               </p>
+
               <p className="text-lg font-medium text-[#183F32]">
                 {formatDate(trip.departureDate)}
               </p>
@@ -335,6 +276,7 @@ export default function ResultsPage() {
               <p className="text-xs uppercase tracking-widest text-[#849087] mb-2">
                 Return date
               </p>
+
               <p className="text-lg font-medium text-[#183F32]">
                 {formatDate(trip.returnDate)}
               </p>
@@ -344,6 +286,7 @@ export default function ResultsPage() {
               <p className="text-xs uppercase tracking-widest text-[#849087] mb-2">
                 Travellers
               </p>
+
               <p className="text-lg font-medium text-[#183F32]">
                 {trip.travellers === "6"
                   ? "6+ Travellers"
@@ -355,6 +298,7 @@ export default function ResultsPage() {
               <p className="text-xs uppercase tracking-widest text-[#849087] mb-2">
                 Estimated budget
               </p>
+
               <p className="text-lg font-medium text-[#183F32]">
                 {hasBudget
                   ? formatCurrency(budgetAmount)
@@ -366,6 +310,7 @@ export default function ResultsPage() {
               <p className="text-xs uppercase tracking-widest text-[#849087] mb-2">
                 Trip duration
               </p>
+
               <p className="text-lg font-medium text-[#183F32]">
                 {days > 0
                   ? `${days} Days / ${nights} Nights`
@@ -400,75 +345,155 @@ export default function ResultsPage() {
           </h2>
 
           <p className="text-[#68766B] mt-3">
-            A preview of how your {days}-day adventure could be organised.
+            Your travel activities will be organised according to your
+            destination, dates and preferences.
           </p>
         </div>
 
-        {itinerary.length > 0 ? (
-          <div className="space-y-6">
-            {itinerary.map((day) => (
-              <div
-                key={day.day}
-                className="bg-white rounded-3xl border border-[#E8E0D2] shadow-sm p-7 md:p-9"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-5">
-                  <div className="w-14 h-14 rounded-2xl bg-[#183F32] text-[#F8F5ED] flex items-center justify-center font-serif text-2xl shrink-0">
-                    {day.day}
+        {isAIGenerated && generatedItinerary ? (
+          <>
+            {/* AI Generation Status */}
+            <div className="bg-white rounded-3xl border border-[#E8E0D2] p-7 mb-6">
+              <p className="text-xs uppercase tracking-widest text-[#A18A5A] mb-3">
+                Your AI-generated travel plan
+              </p>
+
+              <p className="text-[#68766B] leading-relaxed">
+                {generatedItinerary.tripSummary}
+              </p>
+
+              <div className="mt-4 text-sm text-[#183F32]">
+                Estimated total cost:{" "}
+                <span className="font-semibold">
+                  {generatedItinerary.currency}{" "}
+                  {generatedItinerary.totalEstimatedCost.toLocaleString("en-IN")}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              {generatedItinerary.days.map((day) => (
+                <div
+                  key={day.dayNumber}
+                  className="bg-white rounded-3xl border border-[#E8E0D2] shadow-sm p-7 md:p-9"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-5">
+                    <div className="w-14 h-14 rounded-2xl bg-[#183F32] text-[#F8F5ED] flex items-center justify-center font-serif text-2xl shrink-0">
+                      {day.dayNumber}
+                    </div>
+
+                    <div>
+                      <p className="text-xs uppercase tracking-widest text-[#A18A5A] mb-1">
+                        Day {day.dayNumber} · {formatDate(day.date)}
+                      </p>
+
+                      <h3 className="text-2xl font-serif text-[#183F32]">
+                        {day.title}
+                      </h3>
+                    </div>
                   </div>
 
-                  <div>
-                    <p className="text-xs uppercase tracking-widest text-[#A18A5A] mb-1">
-                      Day {day.day} · {day.date}
-                    </p>
-
-                    <h3 className="text-2xl font-serif text-[#183F32]">
-                      {day.title}
-                    </h3>
-                  </div>
-                </div>
-
-                <p className="text-[#68766B] leading-relaxed mb-6">
-                  {day.description}
-                </p>
-
-                <div className="border-t border-[#E8E0D2] pt-5">
-                  <p className="text-xs uppercase tracking-widest text-[#A18A5A] mb-4">
-                    Suggested activities
+                  <p className="text-[#68766B] leading-relaxed mb-6">
+                    {day.description}
                   </p>
 
-                  <div className="space-y-3">
-                    {day.activities.map((activity, index) => (
-                      <div
-                        key={index}
-                        className="flex items-start gap-3 text-[#183F32]"
-                      >
-                        <span className="text-[#A18A5A] mt-1">✧</span>
-                        <span>{activity}</span>
-                      </div>
-                    ))}
+                  <div className="border-t border-[#E8E0D2] pt-5">
+                    <p className="text-xs uppercase tracking-widest text-[#A18A5A] mb-4">
+                      Planned activities
+                    </p>
+
+                    <div className="space-y-5">
+                      {day.activities.map((activity, index) => (
+                        <div
+                          key={`${day.dayNumber}-${index}`}
+                          className="flex items-start gap-3"
+                        >
+                          <span className="text-[#A18A5A] mt-1">
+                            ✧
+                          </span>
+
+                          <div className="flex-1">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                              <h4 className="font-medium text-[#183F32]">
+                                {activity.name}
+                              </h4>
+
+                              <span className="text-xs text-[#A18A5A] uppercase">
+                                {activity.category}
+                              </span>
+                            </div>
+
+                            <p className="text-sm text-[#68766B] mt-1">
+                              {activity.description}
+                            </p>
+
+                            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#849087] mt-3">
+                              <span>
+                                <strong>Location:</strong>{" "}
+                                {activity.location}
+                              </span>
+
+                              <span>
+                                <strong>Time:</strong>{" "}
+                                {activity.startTime}
+                              </span>
+
+                              <span>
+                                <strong>Duration:</strong>{" "}
+                                {activity.duration}
+                              </span>
+
+                              <span>
+                                <strong>Estimated cost/person:</strong>{" "}
+                                {formatCurrency(activity.estimatedCost)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+
+            <p className="text-xs text-[#849087] mt-6 text-center">
+              AI-generated cost estimates are indicative and should be
+              independently verified before booking.
+            </p>
+          </>
         ) : (
-          <div className="bg-white rounded-3xl border border-[#E8E0D2] p-8 text-center">
+          <div className="bg-white rounded-3xl border border-[#E8E0D2] shadow-sm p-8 md:p-10 text-center">
+            <div className="w-16 h-16 rounded-full bg-[#F1EDE3] flex items-center justify-center mx-auto mb-5">
+              <span className="text-3xl text-[#A18A5A]">✧</span>
+            </div>
+
             <h3 className="text-2xl font-serif text-[#183F32] mb-3">
-              Itinerary unavailable
+              Your trip details are validated!
             </h3>
-            <p className="text-[#68766B]">
-              Please create a valid travel plan with departure and return dates.
+
+            <p className="text-[#68766B] max-w-xl mx-auto leading-relaxed">
+              {itineraryResponse?.message ||
+                "Your trip information has been received successfully."}
+            </p>
+
+            <div className="mt-6 inline-flex items-center gap-2 bg-[#F1EDE3] text-[#183F32] px-5 py-3 rounded-full text-sm">
+              <span className="w-2 h-2 rounded-full bg-[#A18A5A]" />
+              {itineraryResponse?.mode === "validation_only"
+                ? "AI generation is currently disabled"
+                : "AI itinerary not available yet"}
+            </div>
+
+            <p className="text-sm text-[#849087] mt-6 max-w-xl mx-auto">
+              Your trip information is ready. Once AI generation is enabled,
+              TripMind will use your destination, travel dates, budget and
+              preferences to create a personalised day-wise itinerary.
             </p>
           </div>
         )}
-
-        <p className="text-xs text-[#849087] mt-6 text-center">
-          This is a demonstration itinerary. Destination-specific AI
-          recommendations will be added in a future update.
-        </p>
       </section>
 
-      {/* Dynamic Budget Overview */}
+      {/* Budget Overview */}
       <section className="max-w-6xl mx-auto px-6 pb-20">
         <div className="bg-[#183F32] rounded-3xl p-8 md:p-10 text-[#F8F5ED]">
           <p className="text-sm tracking-[3px] uppercase text-[#D7B875] mb-3">
@@ -499,6 +524,7 @@ export default function ResultsPage() {
                         <p className="font-medium text-[#F8F5ED]">
                           {item.name}
                         </p>
+
                         <p className="text-xs text-[#D4DDD5]">
                           {item.percentage}% of total budget
                         </p>
@@ -512,7 +538,9 @@ export default function ResultsPage() {
                     <div className="w-full bg-[#49675B] rounded-full h-2 overflow-hidden">
                       <div
                         className="bg-[#D7B875] h-2 rounded-full transition-all duration-500"
-                        style={{ width: `${item.percentage}%` }}
+                        style={{
+                          width: `${item.percentage}%`,
+                        }}
                       />
                     </div>
                   </div>
@@ -522,8 +550,9 @@ export default function ResultsPage() {
               <div className="border-t border-[#49675B] mt-8 pt-5">
                 <p className="text-sm text-[#D4DDD5] leading-relaxed">
                   This is an illustrative budget allocation based on your
-                  entered amount. Actual travel expenses may vary depending
-                  on your destination, accommodation and activities.
+                  entered amount. It is not a verified quotation. Actual
+                  travel expenses may vary depending on your destination,
+                  accommodation and activities.
                 </p>
               </div>
             </>
