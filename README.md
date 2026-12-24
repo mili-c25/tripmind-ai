@@ -4,9 +4,9 @@
 
 TripMind AI is a travel-planning web application designed to simplify the process of organising personalised trips. Users can enter their destination, departure city, travel dates, number of travellers, budget, travel style and preferences to prepare a structured travel plan.
 
-The project is being developed with Next.js, TypeScript and a modular architecture, with a focus on intelligent itinerary generation, place validation, budget awareness and route planning.
+The project is being developed with Next.js, TypeScript and a modular architecture, with a focus on intelligent itinerary generation, real-world place discovery, budget awareness and geographical planning.
 
-**Project Status:** Active development — frontend, trip validation API, structured itinerary schema and a standalone, tested itinerary-engine foundation implemented.
+**Project Status:** Active development — frontend, trip validation API, structured itinerary schema, standalone itinerary engine, destination geocoding, OpenStreetMap place normalization and Overpass provider foundation implemented and tested independently.
 
 ---
 
@@ -46,6 +46,7 @@ The project is being developed with Next.js, TypeScript and a modular architectu
 - Validation-only development mode.
 
 ### Itinerary Engine (Standalone Module)
+
 The itinerary engine is implemented in `src/app/lib/itinerary-engine.ts`.
 
 **1. Group activity cost calculation**
@@ -71,13 +72,56 @@ The itinerary engine is implemented in `src/app/lib/itinerary-engine.ts`.
 
 The current scheduler uses a deterministic first-fit approach. It does not yet optimise geographical routes or account for verified opening hours and travel times.
 
+### Destination Geocoding
+
+Implemented in `src/app/lib/geocoding-provider.ts`.
+
+- Uses the Photon geocoding service.
+- Resolves destination names into geographic candidates.
+- Extracts geographic context such as city, district, state and country.
+- Preserves OpenStreetMap object type and ID.
+- Validates supported settlement types and geographic coordinates.
+- Detects ambiguous destination names instead of automatically selecting an arbitrary result.
+- Supports geographic qualifiers such as country and state.
+- Removes duplicate OpenStreetMap candidates.
+
+### OpenStreetMap Place Discovery
+
+Implemented across:
+
+- `src/app/lib/place-provider.ts`
+- `src/app/lib/overpass-provider.ts`
+
+**Place normalization**
+- Converts OpenStreetMap elements into the itinerary engine's `PlaceCandidate` format.
+- Supports node coordinates and way/relation centre coordinates.
+- Maps supported tourism, natural, leisure and historic tags into itinerary categories.
+- Assigns default estimated visit durations.
+- Preserves OpenStreetMap IDs.
+- Excludes unsupported or invalid records.
+- Leaves unknown activity costs as `null`.
+
+**Overpass provider**
+- Builds Overpass QL queries using supported OpenStreetMap relation IDs.
+- Uses `map_to_area` to retrieve places within the destination area.
+- Retrieves named museums, attractions, viewpoints, beaches, parks and historic features.
+- Parses and validates API response structures.
+- Handles HTTP errors, malformed responses and request timeouts.
+- Supports mocked fetch implementations for independent testing.
+
+The current Overpass provider supports relations only. Live Overpass integration has not yet been verified.
+
+**Data limitations:** OpenStreetMap records do not guarantee that a place is currently open, accessible, operational or suitable for visiting. Estimated visit durations are defaults, not verified visit times. Unknown costs remain unknown rather than being invented.
+
+OpenStreetMap data attribution: © OpenStreetMap contributors.
+
 ### Current AI Generation Status
 
 The itinerary API currently supports a **validation-only development mode**. In this mode, trip details are validated without making a paid OpenAI API request.
 
 The OpenAI integration foundation and structured output schema have been added, but real AI generation is not currently enabled.
 
-The standalone itinerary engine has been implemented and tested, but it has not yet been integrated into the live itinerary API.
+The standalone itinerary engine and destination/place providers have been implemented and tested independently, but they have not yet been integrated into the live itinerary API.
 
 ---
 
@@ -90,6 +134,9 @@ The standalone itinerary engine has been implemented and tested, but it has not 
 | TypeScript | Type-safe application development |
 | Tailwind CSS | Styling and responsive UI |
 | Next.js API Routes | Backend API and request handling |
+| Photon | Destination geocoding |
+| OpenStreetMap | Geographic and place data |
+| Overpass API | OpenStreetMap place retrieval |
 | OpenAI SDK | Foundation for future AI integration |
 | JSON Schema | Structured itinerary response format |
 | tsx | Running TypeScript test scripts |
@@ -105,11 +152,13 @@ TripMind AI follows a modular Next.js full-stack architecture.
 1. **Frontend:** Users enter their trip details through the planner.
 2. **Client-side validation:** Required fields, dates and budget are checked.
 3. **Backend API:** The itinerary endpoint validates incoming requests.
-4. **Itinerary schema:** Defines the expected structure of a generated travel plan.
-5. **Itinerary engine:** Provides standalone cost calculation, place validation and daily scheduling functionality.
-6. **Results page:** Displays trip details, budget information and itinerary-generation status.
+4. **Geocoding provider:** Resolves destination names and identifies ambiguous matches.
+5. **Place discovery provider:** Retrieves geographic place information through OpenStreetMap and Overpass.
+6. **Place normalization:** Converts geographic records into validated itinerary-engine candidates.
+7. **Itinerary engine:** Provides cost calculation, place validation and daily scheduling functionality.
+8. **Results page:** Displays trip details, budget information and itinerary-generation status.
 
-The long-term architecture aims to combine AI-generated suggestions, verified real-world place information and deterministic algorithms for better itinerary planning.
+The long-term architecture aims to combine AI-generated suggestions, real-world geographic data and deterministic algorithms for better itinerary planning.
 
 ---
 
@@ -142,18 +191,29 @@ The standalone engine currently exposes:
 - `validatePlaceCandidates()`
 - `schedulePlacesAcrossDays()`
 
-These functions are independently testable and are not yet connected to the live itinerary API.
+### Geocoding and Place Provider Modules
+
+The standalone provider modules currently expose:
+
+- `geocodeDestination()`
+- `normalizeOverpassPlaces()`
+- `buildOverpassQuery()`
+- `fetchOverpassElements()`
+- `fetchDestinationPlaces()`
+
+These modules are independently testable and are not yet connected to the live itinerary API.
 
 ---
 
 ## 🧪 Testing
 
-The itinerary engine currently has a TypeScript test script:
+The project uses independent TypeScript test scripts executed with `tsx`.
 
-`test-itinerary-engine.ts`
+### Itinerary engine tests
 
-The tests cover:
+File: `test-itinerary-engine.ts`
 
+Tests cover:
 - Group activity cost calculation.
 - Unknown activity costs.
 - Valid and invalid place candidates.
@@ -163,13 +223,79 @@ The tests cover:
 - Unscheduled activities.
 - Custom daily capacity overrides.
 
-### Run the tests
+Run:
 
 ```bash
 npx tsx test-itinerary-engine.ts
 ```
 
-### Run TypeScript verification
+### Geocoding provider tests
+
+File: `test-geocoding-provider-mock.ts`
+
+Tests cover:
+- Unique destination resolution.
+- Ambiguous destination handling.
+- Settlement-type ranking.
+- Geographic qualifiers.
+- Unsupported feature exclusion.
+- Nonexistent destinations.
+- Duplicate OSM object removal.
+- Invalid coordinates.
+
+Run:
+
+```bash
+npx tsx test-geocoding-provider-mock.ts
+```
+
+A separate `test-geocoding-provider.ts` script is available for live Photon geocoding checks.
+
+### Place provider tests
+
+File: `test-place-provider.ts`
+
+Tests cover:
+- Invalid record exclusion.
+- Node and way coordinate mapping.
+- OpenStreetMap ID preservation.
+- Category mapping.
+- Default visit durations.
+- Destination labels.
+- Itinerary engine validation.
+- Day generation and scheduling.
+
+Run:
+
+```bash
+npx tsx test-place-provider.ts
+```
+
+### Overpass provider tests
+
+File: `test-overpass-provider.ts`
+
+Tests cover:
+- Query generation.
+- Unsupported OSM object types.
+- Invalid relation IDs.
+- Successful mocked API responses.
+- Invalid JSON and malformed responses.
+- HTTP errors.
+- Place normalization.
+- Timeout handling.
+
+Run:
+
+```bash
+npx tsx test-overpass-provider.ts
+```
+
+These tests use mocked fetch responses and do not verify live Overpass availability.
+
+### TypeScript verification
+
+Run:
 
 ```bash
 npx tsc --noEmit
@@ -200,121 +326,10 @@ tripmind-ai/
 │       │   └── Navbar.tsx
 │       │
 │       ├── lib/
+│       │   ├── geocoding-provider.ts
 │       │   ├── itinerary-schema.ts
-│       │   └── itinerary-engine.ts
+│       │   ├── itinerary-engine.ts
+│       │   ├── overpass-provider.ts
+│       │   └── place-provider.ts
 │       │
-│       ├── plan/
-│       │   └── page.tsx
-│       │
-│       ├── results/
-│       │   └── page.tsx
-│       │
-│       ├── page.tsx
-│       ├── layout.tsx
-│       └── globals.css
 │
-├── test-itinerary-engine.ts
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-└── README.md
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js and npm.
-- Git.
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/mili-c25/tripmind-ai.git
-```
-
-### 2. Navigate to the project
-
-```bash
-cd tripmind-ai
-```
-
-### 3. Install dependencies
-
-```bash
-npm install
-```
-
-### 4. Configure environment variables
-
-Create a `.env.local` file in the project root:
-
-```env
-TRIPMIND_VALIDATION_ONLY=true
-```
-
-This enables validation-only development mode and skips paid OpenAI API requests.
-
-An OpenAI API key is not required for this mode.
-
-**Security:** Never commit `.env.local` or expose API keys in your source code or GitHub repository.
-
-### 5. Start the development server
-
-```bash
-npm run dev
-```
-
-### 6. Open the application
-
-Visit:
-
-```text
-http://localhost:3000
-```
-
----
-
-## 🗺️ Development Roadmap
-
-- [x] Homepage and navigation interface.
-- [x] Trip-planning form.
-- [x] Client-side form validation.
-- [x] Backend trip validation API.
-- [x] Structured itinerary schema.
-- [x] Planner and results page integration.
-- [x] Validation-only itinerary API mode.
-- [x] Standalone itinerary-engine foundation.
-- [x] Group activity cost calculation.
-- [x] Place-candidate validation.
-- [x] Daily activity scheduling.
-- [x] Initial itinerary-engine test coverage.
-- [ ] Integrate itinerary engine with the itinerary API.
-- [ ] Implement free rule-based itinerary generation.
-- [ ] Destination and real-world place information integration.
-- [ ] Geographical clustering and route optimisation.
-- [ ] Opening-hours and travel-time handling.
-- [ ] Improved budget estimation.
-- [ ] Interactive map and route planning.
-- [ ] Database integration for saving trips.
-- [ ] My Trips dashboard.
-- [ ] Further automated testing and error handling.
-- [ ] Deployment and performance optimisation.
-
----
-
-## 🎯 Project Goal
-
-The goal of TripMind AI is to build a practical and intelligent travel-planning platform that reduces the effort involved in organising trips.
-
-The project focuses on combining full-stack web development, structured data handling, validation, algorithms and travel-related information into one application.
-
-Its core design principle is:
-
-**AI can suggest. Real-world data can verify. Algorithms can optimise.**
-
----
-
-### 💡 Built with curiosity, creativity and a passion for technology.
