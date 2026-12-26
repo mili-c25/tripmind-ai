@@ -29,9 +29,9 @@ type ItineraryActivity = {
     | "other";
   location: string;
   description: string;
-  startTime: string;
+  startTime: string | null;
   duration: string;
-  estimatedCost: number;
+  estimatedCost: number | null;
 };
 
 type ItineraryDay = {
@@ -46,12 +46,16 @@ type GeneratedItinerary = {
   destination: string;
   tripSummary: string;
   currency: string;
-  totalEstimatedCost: number;
+  totalEstimatedCost: number | null;
+  knownActivityCostTotal?: number;
+  unknownCostCount?: number;
+  isCostEstimateComplete?: boolean;
+  unscheduledPlaceCount?: number;
   days: ItineraryDay[];
 };
 
 type ItineraryResponse = {
-  mode: "validation_only" | "ai_generated";
+  mode: "validation_only" | "ai_generated" | "rule_based";
   message: string;
   numberOfDays: number | null;
   itinerary: GeneratedItinerary | null;
@@ -97,8 +101,19 @@ export default function ResultsPage() {
     });
   };
 
-  const formatCurrency = (amount: number) => {
-    return `₹${amount.toLocaleString("en-IN")}`;
+  const formatCurrency = (
+    amount: number | null,
+    currency = "INR"
+  ) => {
+    if (amount === null || !Number.isFinite(amount)) {
+      return "Not available";
+    }
+
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(amount);
   };
 
   const travelStyles: Record<string, string> = {
@@ -202,13 +217,16 @@ export default function ResultsPage() {
       ]
     : [];
 
-  const isAIGenerated =
-    itineraryResponse?.mode === "ai_generated" &&
+  const hasGeneratedItinerary =
+    (itineraryResponse?.mode === "ai_generated" ||
+      itineraryResponse?.mode === "rule_based") &&
     itineraryResponse.itinerary !== null;
 
-  const generatedItinerary = isAIGenerated
+  const generatedItinerary = hasGeneratedItinerary
     ? itineraryResponse.itinerary
     : null;
+
+  const isRuleBased = itineraryResponse?.mode === "rule_based";
 
   return (
     <main className="min-h-screen bg-[#F8F5ED]">
@@ -350,25 +368,65 @@ export default function ResultsPage() {
           </p>
         </div>
 
-        {isAIGenerated && generatedItinerary ? (
+        {hasGeneratedItinerary && generatedItinerary ? (
           <>
-            {/* AI Generation Status */}
+            {/* Itinerary Generation Status */}
             <div className="bg-white rounded-3xl border border-[#E8E0D2] p-7 mb-6">
               <p className="text-xs uppercase tracking-widest text-[#A18A5A] mb-3">
-                Your AI-generated travel plan
+                {isRuleBased
+                  ? "Your rule-based travel plan"
+                  : "Your AI-generated travel plan"}
               </p>
 
               <p className="text-[#68766B] leading-relaxed">
                 {generatedItinerary.tripSummary}
               </p>
 
-              <div className="mt-4 text-sm text-[#183F32]">
-                Estimated total cost:{" "}
-                <span className="font-semibold">
-                  {generatedItinerary.currency}{" "}
-                  {generatedItinerary.totalEstimatedCost.toLocaleString("en-IN")}
-                </span>
-              </div>
+              {isRuleBased ? (
+                <div className="mt-5 space-y-3">
+                  <div className="text-sm text-[#183F32]">
+                    Known activity costs for your group:{" "}
+                    <span className="font-semibold">
+                      {formatCurrency(
+                        generatedItinerary.knownActivityCostTotal ?? 0,
+                        generatedItinerary.currency
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="text-sm text-[#68766B]">
+                    Total trip cost: Not available
+                  </div>
+
+                  <div className="text-sm text-[#68766B]">
+                    Activities with unknown costs:{" "}
+                    {generatedItinerary.unknownCostCount ?? 0}
+                  </div>
+
+                  <div className="text-sm text-[#68766B]">
+                    Unscheduled places:{" "}
+                    {generatedItinerary.unscheduledPlaceCount ?? 0}
+                  </div>
+
+                  {!generatedItinerary.isCostEstimateComplete && (
+                    <p className="text-xs text-[#A18A5A] leading-relaxed">
+                      Some activity costs are unknown. Accommodation,
+                      transportation, meals and other expenses are not
+                      included in the known activity cost total.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="mt-4 text-sm text-[#183F32]">
+                  Estimated total cost:{" "}
+                  <span className="font-semibold">
+                    {formatCurrency(
+                      generatedItinerary.totalEstimatedCost,
+                      generatedItinerary.currency
+                    )}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="space-y-6">
@@ -402,64 +460,74 @@ export default function ResultsPage() {
                       Planned activities
                     </p>
 
-                    <div className="space-y-5">
-                      {day.activities.map((activity, index) => (
-                        <div
-                          key={`${day.dayNumber}-${index}`}
-                          className="flex items-start gap-3"
-                        >
-                          <span className="text-[#A18A5A] mt-1">
-                            ✧
-                          </span>
+                    {day.activities.length > 0 ? (
+                      <div className="space-y-5">
+                        {day.activities.map((activity, index) => (
+                          <div
+                            key={`${day.dayNumber}-${index}`}
+                            className="flex items-start gap-3"
+                          >
+                            <span className="text-[#A18A5A] mt-1">
+                              ✧
+                            </span>
 
-                          <div className="flex-1">
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                              <h4 className="font-medium text-[#183F32]">
-                                {activity.name}
-                              </h4>
+                            <div className="flex-1">
+                              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <h4 className="font-medium text-[#183F32]">
+                                  {activity.name}
+                                </h4>
 
-                              <span className="text-xs text-[#A18A5A] uppercase">
-                                {activity.category}
-                              </span>
-                            </div>
+                                <span className="text-xs text-[#A18A5A] uppercase">
+                                  {activity.category}
+                                </span>
+                              </div>
 
-                            <p className="text-sm text-[#68766B] mt-1">
-                              {activity.description}
-                            </p>
+                              <p className="text-sm text-[#68766B] mt-1">
+                                {activity.description}
+                              </p>
 
-                            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#849087] mt-3">
-                              <span>
-                                <strong>Location:</strong>{" "}
-                                {activity.location}
-                              </span>
+                              <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#849087] mt-3">
+                                <span>
+                                  <strong>Location:</strong>{" "}
+                                  {activity.location}
+                                </span>
 
-                              <span>
-                                <strong>Time:</strong>{" "}
-                                {activity.startTime}
-                              </span>
+                                <span>
+                                  <strong>Time:</strong>{" "}
+                                  {activity.startTime ?? "Not scheduled"}
+                                </span>
 
-                              <span>
-                                <strong>Duration:</strong>{" "}
-                                {activity.duration}
-                              </span>
+                                <span>
+                                  <strong>Duration:</strong>{" "}
+                                  {activity.duration}
+                                </span>
 
-                              <span>
-                                <strong>Estimated cost/person:</strong>{" "}
-                                {formatCurrency(activity.estimatedCost)}
-                              </span>
+                                <span>
+                                  <strong>Estimated cost/person:</strong>{" "}
+                                  {formatCurrency(
+                                    activity.estimatedCost,
+                                    generatedItinerary.currency
+                                  )}
+                                </span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-[#849087]">
+                        No activities could be scheduled for this day.
+                      </p>
+                    )}
                   </div>
                 </div>
               ))}
             </div>
 
             <p className="text-xs text-[#849087] mt-6 text-center">
-              AI-generated cost estimates are indicative and should be
-              independently verified before booking.
+              {isRuleBased
+                ? "Places are sourced from OpenStreetMap. Their current availability, opening hours and visit conditions have not been independently verified. © OpenStreetMap contributors."
+                : "AI-generated cost estimates are indicative and should be independently verified before booking."}
             </p>
           </>
         ) : (
@@ -480,14 +548,14 @@ export default function ResultsPage() {
             <div className="mt-6 inline-flex items-center gap-2 bg-[#F1EDE3] text-[#183F32] px-5 py-3 rounded-full text-sm">
               <span className="w-2 h-2 rounded-full bg-[#A18A5A]" />
               {itineraryResponse?.mode === "validation_only"
-                ? "AI generation is currently disabled"
-                : "AI itinerary not available yet"}
+                ? "Trip validation completed"
+                : "Itinerary not available yet"}
             </div>
 
             <p className="text-sm text-[#849087] mt-6 max-w-xl mx-auto">
-              Your trip information is ready. Once AI generation is enabled,
-              TripMind will use your destination, travel dates, budget and
-              preferences to create a personalised day-wise itinerary.
+              Your trip information is ready. Once destination discovery and
+              itinerary generation are connected, TripMind can organise
+              suitable places into a day-wise travel plan.
             </p>
           </div>
         )}

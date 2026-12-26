@@ -2,6 +2,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { itinerarySchema } from "../../lib/itinerary-schema";
+import { resolveDestinationCurrency } from "../../lib/destination-currency";
+
+type BudgetLevel = "budget" | "standard" | "premium";
 
 type TripRequest = {
   destination: string;
@@ -10,6 +13,7 @@ type TripRequest = {
   returnDate: string;
   travellers: string;
   budget: string;
+  budgetLevel: string;
   travelStyle: string;
   preferences: string;
 };
@@ -51,6 +55,7 @@ export async function POST(request: NextRequest) {
       "returnDate",
       "travellers",
       "travelStyle",
+      "budgetLevel",
     ] as const;
 
     for (const field of requiredFields) {
@@ -76,6 +81,26 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           message: "Invalid budget or preferences.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const allowedBudgetLevels: BudgetLevel[] = [
+      "budget",
+      "standard",
+      "premium",
+    ];
+
+    if (
+      !allowedBudgetLevels.includes(
+        trip.budgetLevel.trim() as BudgetLevel
+      )
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Please select a valid budget level.",
         },
         { status: 400 }
       );
@@ -159,12 +184,61 @@ export async function POST(request: NextRequest) {
       returnDate: trip.returnDate,
       travellers: trip.travellers.trim(),
       budget: trip.budget.trim(),
+      budgetLevel: trip.budgetLevel.trim() as BudgetLevel,
       travelStyle: trip.travelStyle.trim(),
       preferences: trip.preferences.trim(),
     };
 
+    // Resolve the destination and determine its default currency.
+    // This uses the geocoding provider, not OpenAI.
+
+    const destinationResult = await resolveDestinationCurrency(
+      validatedTrip.destination
+    );
+
+    if (destinationResult.status === "ambiguous") {
+      return NextResponse.json(
+        {
+          success: false,
+          status: "ambiguous",
+          message:
+            "We found multiple places with this name. Please specify the state, region or country.",
+          candidates: destinationResult.candidates,
+        },
+        { status: 422 }
+      );
+    }
+
+    if (destinationResult.status === "not_found") {
+      return NextResponse.json(
+        {
+          success: false,
+          status: "not_found",
+          message:
+            "We could not identify this destination. Please check its spelling or add a country or region.",
+        },
+        { status: 404 }
+      );
+    }
+
+    if (destinationResult.status === "currency_unavailable") {
+      return NextResponse.json(
+        {
+          success: false,
+          status: "currency_unavailable",
+          message:
+            "We identified the destination, but could not determine its default currency.",
+          destination: destinationResult.destination,
+        },
+        { status: 422 }
+      );
+    }
+
+    const destinationCurrency = destinationResult.currency;
+    const resolvedDestination = destinationResult.destination;
+
     // DEVELOPMENT-ONLY VALIDATION MODE
-    // This mode never sends a request to OpenAI.
+    // This mode performs destination lookup but never calls OpenAI.
 
     if (
       process.env.NODE_ENV === "development" &&
@@ -174,13 +248,16 @@ export async function POST(request: NextRequest) {
         success: true,
         mode: "validation_only",
         message:
-          "Trip details validated successfully. AI generation was skipped.",
+          "Trip details validated and destination currency resolved. AI generation was skipped.",
         numberOfDays,
         trip: validatedTrip,
+        resolvedDestination,
+        currency: destinationCurrency,
       });
     }
 
-    // REAL AI GENERATION STARTS HERE
+    // REAL AI GENERATION STARTS HERE.
+    // No OpenAI request is made in validation-only mode.
 
     const apiKey = process.env.OPENAI_API_KEY;
 
@@ -204,11 +281,15 @@ Create a practical, personalised, day-by-day travel itinerary.
 TRIP DETAILS:
 
 Destination: ${validatedTrip.destination}
+Resolved destination: ${resolvedDestination.locationLabel}
+Destination country: ${resolvedDestination.country}
+Destination currency: ${destinationCurrency}
 Departure city: ${validatedTrip.departureCity}
 Departure date: ${validatedTrip.departureDate}
 Return date: ${validatedTrip.returnDate}
 Number of travellers: ${validatedTrip.travellers}
-Total budget: ${validatedTrip.budget || "Not specified"}
+Total budget: ${validatedTrip.budget || "Not specified"} ${destinationCurrency}
+Budget level: ${validatedTrip.budgetLevel}
 Travel style: ${validatedTrip.travelStyle}
 Additional preferences: ${validatedTrip.preferences || "None"}
 
@@ -217,21 +298,21 @@ REQUIREMENTS:
 1. Generate exactly ${numberOfDays} itinerary days.
 2. Start on ${validatedTrip.departureDate} and end on ${validatedTrip.returnDate}.
 3. Every day must have the correct sequential day number and date.
-4. Make activities relevant to ${validatedTrip.destination}.
+4. Make activities relevant to the resolved destination.
 5. Avoid repeating the same attractions or activities across days.
 6. Make each day's title and description meaningful and distinct.
-7. Consider traveller count, budget and travel style.
+7. Consider traveller count, total budget, budget level and travel style.
 8. Suggest realistic activity times and durations.
 9. All costs are estimates, not verified prices.
 10. Activity estimatedCost must be an estimated cost per traveller.
 11. totalEstimatedCost must represent the estimated total trip cost
     for the entire group.
-12. Use INR for Indian destinations and the appropriate local
-    currency for other destinations.
-13. Do not claim that opening hours, availability or prices have
+12. Use ${destinationCurrency} for all monetary amounts.
+13. The itinerary currency field must be exactly "${destinationCurrency}".
+14. Do not claim that opening hours, availability or prices have
     been verified.
-14. Include practical activities rather than generic filler.
-15. Make arrival and departure days practical when relevant.
+15. Include practical activities rather than generic filler.
+16. Make arrival and departure days practical when relevant.
 
 Return only information that follows the required response schema.
 `;
@@ -274,6 +355,17 @@ Return only information that follows the required response schema.
       );
     }
 
+    if (itinerary.currency !== destinationCurrency) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "The generated itinerary used an incorrect destination currency.",
+        },
+        { status: 502 }
+      );
+    }
+
     for (let index = 0; index < itinerary.days.length; index++) {
       const expectedDate = new Date(
         departure.getTime() + index * 86400000
@@ -299,6 +391,10 @@ Return only information that follows the required response schema.
       success: true,
       mode: "ai_generated",
       message: "AI itinerary generated successfully.",
+      numberOfDays,
+      trip: validatedTrip,
+      resolvedDestination,
+      currency: destinationCurrency,
       itinerary,
     });
   } catch (error) {
@@ -307,7 +403,7 @@ Return only information that follows the required response schema.
     return NextResponse.json(
       {
         success: false,
-        message: "Unable to generate the itinerary. Please try again.",
+        message: "Unable to process the trip. Please try again.",
       },
       { status: 500 }
     );

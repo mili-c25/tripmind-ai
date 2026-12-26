@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -12,6 +11,7 @@ type TripFormData = {
   returnDate: string;
   travellers: string;
   budget: string;
+  budgetLevel: string;
   travelStyle: string;
   preferences: string;
 };
@@ -26,6 +26,7 @@ export default function PlanPage() {
     returnDate: "",
     travellers: "",
     budget: "",
+    budgetLevel: "",
     travelStyle: "",
     preferences: "",
   });
@@ -109,7 +110,14 @@ export default function PlanPage() {
       newErrors.push("Please enter a valid budget greater than zero.");
     }
 
-    // 9. Validate travel style
+    // 9. Validate budget level
+    if (
+      !["budget", "standard", "premium"].includes(formData.budgetLevel)
+    ) {
+      newErrors.push("Please select your preferred budget level.");
+    }
+
+    // 10. Validate travel style
     if (!formData.travelStyle) {
       newErrors.push("Please select your preferred travel style.");
     }
@@ -120,7 +128,7 @@ export default function PlanPage() {
       return;
     }
 
-    // 10. Send trip details to the itinerary backend
+    // 11. Send trip details to the itinerary backend
     setIsSubmitting(true);
     setErrors([]);
 
@@ -143,13 +151,13 @@ export default function PlanPage() {
         return;
       }
 
-      // 11. Store validated trip details
+      // 12. Store validated trip details
       sessionStorage.setItem(
         "tripmindTrip",
         JSON.stringify(result.trip)
       );
 
-      // 12. Store the itinerary response and generation status
+      // 13. Store the itinerary response and generation status
       sessionStorage.setItem(
         "tripmindItinerary",
         JSON.stringify({
@@ -160,7 +168,7 @@ export default function PlanPage() {
         })
       );
 
-      // 13. Navigate to the results page
+      // 14. Navigate to the results page
       router.push("/results");
     } catch {
       setErrors([
@@ -307,7 +315,45 @@ export default function PlanPage() {
                   placeholder="e.g. 50000"
                   className="w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#183F32] outline-none focus:border-[#A18A5A] transition"
                 />
+
+                <p className="text-xs text-[#929B91] mt-2">
+                  Enter the total budget for your group.
+                </p>
               </div>
+            </div>
+
+            {/* Budget Level */}
+            <div>
+              <label className="block text-sm font-medium text-[#183F32] mb-3">
+                What is your preferred budget level?
+              </label>
+
+              <select
+                name="budgetLevel"
+                value={formData.budgetLevel}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#68766B] outline-none focus:border-[#A18A5A] transition"
+              >
+                <option value="" disabled>
+                  Choose your budget level
+                </option>
+
+                <option value="budget">
+                  Budget - Economical stays and transport
+                </option>
+
+                <option value="standard">
+                  Standard - Comfortable and balanced
+                </option>
+
+                <option value="premium">
+                  Premium - Higher comfort and luxury
+                </option>
+              </select>
+
+              <p className="text-xs text-[#929B91] mt-2">
+                This helps us estimate a realistic spending range for your trip.
+              </p>
             </div>
 
             {/* Travel Style */}
@@ -325,24 +371,31 @@ export default function PlanPage() {
                 <option value="" disabled>
                   Choose your travel style
                 </option>
+
                 <option value="adventure">
                   Adventure & Exploration
                 </option>
+
                 <option value="relaxation">
                   Relaxation & Leisure
                 </option>
+
                 <option value="culture">
                   Culture & Heritage
                 </option>
+
                 <option value="nature">
                   Nature & Wildlife
                 </option>
+
                 <option value="luxury">
                   Luxury & Premium
                 </option>
+
                 <option value="food">
                   Food & Culinary Experiences
                 </option>
+
                 <option value="mixed">
                   A Little Bit of Everything
                 </option>

@@ -1,4 +1,11 @@
 
+import {
+  ProviderError,
+  createFetchProviderError,
+  getElapsedMs,
+  getHostFromUrl,
+} from "./provider-http";
+
 export type DestinationType =
   | "state"
   | "region"
@@ -79,6 +86,18 @@ type PhotonFeature = {
 type PhotonResponse = {
   type?: string;
   features?: PhotonFeature[];
+};
+
+const PHOTON_ENDPOINT = "https://photon.komoot.io/api/";
+
+const PHOTON_TIMEOUT_MS = 10_000;
+
+export type GeocodingOptions = {
+  // Overrides the Photon search endpoint (for tests or a self-hosted instance).
+  endpoint?: string;
+  timeoutMs?: number;
+  // Allows tests to run without real network requests.
+  fetchImpl?: typeof fetch;
 };
 
 const SUPPORTED_DESTINATION_TYPES = new Set<DestinationType>([
@@ -306,9 +325,14 @@ function removeDuplicateCandidates(
  * supported destination match.
  *
  * Multiple genuine destinations are returned in ranked order.
+ *
+ * Provider failures (network, timeout, HTTP error, unusable response)
+ * are thrown as ProviderError with the original error kept as `cause`.
+ * They are never converted into a "not_found" result.
  */
 export async function geocodeDestination(
-  destination: string
+  destination: string,
+  options: GeocodingOptions = {}
 ): Promise<GeocodingResult> {
   const query = destination.trim();
 
@@ -324,57 +348,104 @@ export async function geocodeDestination(
   const destinationName = queryParts[0];
   const qualifiers = queryParts.slice(1);
 
-  const url = new URL("https://photon.komoot.io/api/");
+  const url = new URL(options.endpoint ?? PHOTON_ENDPOINT);
 
   url.searchParams.set("q", query);
   url.searchParams.set("limit", "10");
   url.searchParams.set("lang", "en");
 
+  const timeoutMs = options.timeoutMs ?? PHOTON_TIMEOUT_MS;
+
+  // Resolved at call time, so a replaced globalThis.fetch is respected.
+  const fetchImpl = options.fetchImpl ?? fetch;
+
+  const host = getHostFromUrl(url);
+  const startedAt = performance.now();
+
+  const timeoutMessage =
+    "Destination search timed out. Please try again.";
+
+  const networkMessage =
+    "Unable to connect to the destination search service.";
+
   let response: Response;
 
   try {
-    response = await fetch(url.toString(), {
+    response = await fetchImpl(url.toString(), {
       method: "GET",
       headers: {
         Accept: "application/json",
       },
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
-    if (
-      error instanceof Error &&
-      error.name === "TimeoutError"
-    ) {
-      throw new Error(
-        "Destination search timed out. Please try again."
-      );
-    }
-
-    throw new Error(
-      "Unable to connect to the destination search service."
-    );
+    throw createFetchProviderError({
+      provider: "photon",
+      url,
+      startedAt,
+      error,
+      timeoutMessage,
+      networkMessage,
+    });
   }
 
   if (!response.ok) {
-    throw new Error(
-      `Destination search failed with status ${response.status}.`
-    );
+    // An HTTP failure stays an HTTP failure (kind "http") so that
+    // 401/403/404/429/5xx remain distinguishable in diagnostics.
+    throw new ProviderError({
+      provider: "photon",
+      kind: "http",
+      host,
+      elapsedMs: getElapsedMs(startedAt),
+      httpStatus: response.status,
+      publicMessage: `Destination search failed with status ${response.status}.`,
+    });
   }
 
-  let data: PhotonResponse;
+  let data: PhotonResponse | null;
 
   try {
-    data = (await response.json()) as PhotonResponse;
-  } catch {
-    throw new Error(
-      "Destination search returned an invalid response."
-    );
+    data = (await response.json()) as PhotonResponse | null;
+  } catch (error) {
+    // A SyntaxError means the body was not valid JSON. Anything else
+    // (timeout or connection dropped while reading) is a transport failure.
+    if (error instanceof SyntaxError) {
+      throw new ProviderError({
+        provider: "photon",
+        kind: "invalid_response",
+        host,
+        elapsedMs: getElapsedMs(startedAt),
+        detail: "invalid_json",
+        publicMessage:
+          "Destination search returned an invalid response.",
+        cause: error,
+      });
+    }
+
+    throw createFetchProviderError({
+      provider: "photon",
+      url,
+      startedAt,
+      error,
+      timeoutMessage,
+      networkMessage,
+    });
   }
 
-  if (!Array.isArray(data.features)) {
-    throw new Error(
-      "Destination search returned an unexpected response format."
-    );
+  if (
+    typeof data !== "object" ||
+    data === null ||
+    !Array.isArray(data.features)
+  ) {
+    throw new ProviderError({
+      provider: "photon",
+      kind: "invalid_response",
+      host,
+      elapsedMs: getElapsedMs(startedAt),
+      detail: "missing_features",
+      publicMessage:
+        "Destination search returned an unexpected response format.",
+    });
   }
 
   const candidates = data.features

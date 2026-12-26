@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "country-to-currency": "^3.0.2",
     "next": "16.5.3",
     "openai": "^7.80.0",
     "react": "19.3.1",
