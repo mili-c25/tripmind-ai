@@ -19,8 +19,8 @@ type PlaceMapping = {
 };
 
 /**
- * Converts supported OpenStreetMap tags into TripMind categories
- * and transparent default visit durations.
+ * Maps supported OpenStreetMap tags into TripMind categories
+ * and default visit durations.
  */
 function mapPlaceTags(
   tags: Record<string, string>
@@ -67,7 +67,26 @@ function mapPlaceTags(
     };
   }
 
-  // Ordinary places of worship are excluded in this first version.
+  // Ordinary places of worship are excluded in this version.
+  return null;
+}
+
+/**
+ * Uses explicit OpenStreetMap fee information.
+ *
+ * fee=no means the place has no entry fee.
+ * Other values remain unknown because the actual price
+ * may not be available or reliably interpretable.
+ */
+function estimatePlaceCost(
+  tags: Record<string, string>
+): number | null {
+  const fee = tags.fee?.trim().toLowerCase();
+
+  if (fee === "no") {
+    return 0;
+  }
+
   return null;
 }
 
@@ -75,7 +94,7 @@ function mapPlaceTags(
  * Normalises raw Overpass records into TripMind place candidates.
  *
  * This function does not verify opening hours, real-world status,
- * prices, or the accuracy of the source data.
+ * actual prices, or the accuracy of the source data.
  */
 export function normalizeOverpassPlaces(
   elements: OverpassElement[],
@@ -115,8 +134,6 @@ export function normalizeOverpassPlaces(
       continue;
     }
 
-    // Nodes contain direct coordinates.
-    // Ways and relations generally use their returned center.
     const latitude =
       element.type === "node"
         ? element.lat
@@ -149,7 +166,7 @@ export function normalizeOverpassPlaces(
       longitude,
       estimatedVisitDurationMinutes:
         mapping.visitDurationMinutes,
-      estimatedCostPerPerson: null,
+      estimatedCostPerPerson: estimatePlaceCost(tags),
     });
 
     seenIds.add(id);

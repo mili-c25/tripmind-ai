@@ -29,7 +29,6 @@ export type GeocodingCandidate = {
   country: string | null;
   countryCode: string | null;
 
-  // Human-readable geographic context for the selection UI.
   locationLabel: string;
 
   latitude: number;
@@ -93,10 +92,8 @@ const PHOTON_ENDPOINT = "https://photon.komoot.io/api/";
 const PHOTON_TIMEOUT_MS = 10_000;
 
 export type GeocodingOptions = {
-  // Overrides the Photon search endpoint (for tests or a self-hosted instance).
   endpoint?: string;
   timeoutMs?: number;
-  // Allows tests to run without real network requests.
   fetchImpl?: typeof fetch;
 };
 
@@ -112,8 +109,6 @@ const SUPPORTED_DESTINATION_TYPES = new Set<DestinationType>([
   "hamlet",
 ]);
 
-// Lower numbers appear earlier in the selection list.
-// Ranking never automatically selects a candidate.
 const DESTINATION_TYPE_PRIORITY: Record<DestinationType, number> = {
   state: 1,
   city: 2,
@@ -134,10 +129,12 @@ function normalizeText(value: string): string {
     .toLowerCase();
 }
 
+// UPDATED: Destination name is now included in the location label.
 function buildLocationLabel(
   candidate: Omit<GeocodingCandidate, "locationLabel">
 ): string {
   const locations = [
+    candidate.name,
     candidate.city,
     candidate.district,
     candidate.county,
@@ -154,11 +151,6 @@ function buildLocationLabel(
     }
 
     const normalized = normalizeText(location);
-
-    // Do not repeat the destination name in its own context.
-    if (normalized === normalizeText(candidate.name)) {
-      continue;
-    }
 
     const alreadyIncluded = uniqueLocations.some(
       (existing) => normalizeText(existing) === normalized
@@ -320,16 +312,6 @@ function removeDuplicateCandidates(
   return Array.from(uniqueCandidates.values());
 }
 
-/**
- * Searches Photon and resolves only a unique exact
- * supported destination match.
- *
- * Multiple genuine destinations are returned in ranked order.
- *
- * Provider failures (network, timeout, HTTP error, unusable response)
- * are thrown as ProviderError with the original error kept as `cause`.
- * They are never converted into a "not_found" result.
- */
 export async function geocodeDestination(
   destination: string,
   options: GeocodingOptions = {}
@@ -356,7 +338,6 @@ export async function geocodeDestination(
 
   const timeoutMs = options.timeoutMs ?? PHOTON_TIMEOUT_MS;
 
-  // Resolved at call time, so a replaced globalThis.fetch is respected.
   const fetchImpl = options.fetchImpl ?? fetch;
 
   const host = getHostFromUrl(url);
@@ -390,8 +371,6 @@ export async function geocodeDestination(
   }
 
   if (!response.ok) {
-    // An HTTP failure stays an HTTP failure (kind "http") so that
-    // 401/403/404/429/5xx remain distinguishable in diagnostics.
     throw new ProviderError({
       provider: "photon",
       kind: "http",
@@ -407,8 +386,6 @@ export async function geocodeDestination(
   try {
     data = (await response.json()) as PhotonResponse | null;
   } catch (error) {
-    // A SyntaxError means the body was not valid JSON. Anything else
-    // (timeout or connection dropped while reading) is a transport failure.
     if (error instanceof SyntaxError) {
       throw new ProviderError({
         provider: "photon",

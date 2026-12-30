@@ -1,9 +1,13 @@
 
 import {
-  calculateGroupActivityCost,
   type ItinerarySchedule,
   type PlaceCandidate,
 } from "./itinerary-engine";
+
+import {
+  estimateActivityCosts,
+  type BudgetLevel,
+} from "./activity-cost-estimator";
 
 export type RuleBasedActivity = {
   name: string;
@@ -12,7 +16,10 @@ export type RuleBasedActivity = {
   description: string;
   startTime: null;
   duration: string;
-  estimatedCost: number | null;
+  estimatedCost: number;
+  estimatedCostMin: number;
+  estimatedCostMax: number;
+  isCostEstimated: boolean;
 };
 
 export type RuleBasedDay = {
@@ -29,6 +36,8 @@ export type RuleBasedItinerary = {
   currency: string;
   totalEstimatedCost: null;
   knownActivityCostTotal: number;
+  estimatedActivityCostMin: number;
+  estimatedActivityCostMax: number;
   unknownCostCount: number;
   isCostEstimateComplete: boolean;
   unscheduledPlaceCount: number;
@@ -39,7 +48,8 @@ export function adaptScheduleToItinerary(
   schedule: ItinerarySchedule,
   destination: string,
   travellers: number,
-  currency: string
+  currency: string,
+  budgetLevel: BudgetLevel = "standard"
 ): RuleBasedItinerary {
   const cleanDestination = destination.trim();
   const cleanCurrency = currency.trim();
@@ -60,9 +70,17 @@ export function adaptScheduleToItinerary(
     day.activities.map((activity) => activity.place)
   );
 
-  const costEstimate = calculateGroupActivityCost(
+  const activityEstimates = estimateActivityCosts(
     scheduledPlaces,
-    travellers
+    cleanCurrency,
+    budgetLevel
+  );
+
+  const estimatesByPlaceId = new Map(
+    activityEstimates.map((estimate) => [
+      estimate.placeId,
+      estimate,
+    ])
   );
 
   const days: RuleBasedDay[] = schedule.days.map((day) => ({
@@ -73,17 +91,49 @@ export function adaptScheduleToItinerary(
       day.activities.length > 0
         ? `${day.activities.length} place(s) scheduled for this day.`
         : "No places could be scheduled for this day.",
-    activities: day.activities.map((activity) => ({
-      name: activity.place.name,
-      category: activity.place.category,
-      location: activity.place.location,
-      description:
-        "Place listed in OpenStreetMap. Visit details and availability have not been independently verified.",
-      startTime: null,
-      duration: `${activity.visitDurationMinutes} minutes`,
-      estimatedCost: activity.place.estimatedCostPerPerson,
-    })),
+    activities: day.activities.map((activity) => {
+      const estimate = estimatesByPlaceId.get(activity.place.id);
+
+      if (!estimate) {
+        throw new Error(
+          `Cost estimate missing for place: ${activity.place.name}`
+        );
+      }
+
+      return {
+        name: activity.place.name,
+        category: activity.place.category,
+        location: cleanDestination,
+        description: `Explore this ${activity.place.category} spot during your visit.`,
+        startTime: null,
+        duration: `${activity.visitDurationMinutes} minutes`,
+        estimatedCost: estimate.estimatedCostPerPerson,
+        estimatedCostMin: estimate.minCostPerPerson,
+        estimatedCostMax: estimate.maxCostPerPerson,
+        isCostEstimated: estimate.isEstimated,
+      };
+    }),
   }));
+
+  const estimatedActivityCostMin =
+    activityEstimates.reduce(
+      (total, estimate) => total + estimate.minCostPerPerson,
+      0
+    ) * travellers;
+
+  const estimatedActivityCostMax =
+    activityEstimates.reduce(
+      (total, estimate) => total + estimate.maxCostPerPerson,
+      0
+    ) * travellers;
+
+  const knownActivityCostTotal = activityEstimates
+    .filter((estimate) => !estimate.isEstimated)
+    .reduce(
+      (total, estimate) =>
+        total + estimate.estimatedCostPerPerson * travellers,
+      0
+    );
 
   return {
     destination: cleanDestination,
@@ -92,9 +142,11 @@ export function adaptScheduleToItinerary(
       `with ${scheduledPlaces.length} place(s) scheduled.`,
     currency: cleanCurrency,
     totalEstimatedCost: null,
-    knownActivityCostTotal: costEstimate.knownTotalCost,
-    unknownCostCount: costEstimate.unknownCostCount,
-    isCostEstimateComplete: costEstimate.isComplete,
+    knownActivityCostTotal,
+    estimatedActivityCostMin,
+    estimatedActivityCostMax,
+    unknownCostCount: 0,
+    isCostEstimateComplete: true,
     unscheduledPlaceCount: schedule.unscheduledPlaces.length,
     days,
   };

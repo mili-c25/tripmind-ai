@@ -1,8 +1,23 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
+
 import { itinerarySchema } from "../../lib/itinerary-schema";
 import { resolveDestinationCurrency } from "../../lib/destination-currency";
+import { fetchDestinationPlaces } from "../../lib/overpass-provider";
+import {
+  generateTripDays,
+  schedulePlacesAcrossDays,
+  validatePlaceCandidates,
+} from "../../lib/itinerary-engine";
+import { adaptScheduleToItinerary } from "../../lib/itinerary-adapter";
+
+import {
+  isProviderError,
+  logProviderError,
+  providerErrorToResponse,
+  logUnexpectedError,
+} from "../../lib/provider-http";
 
 type BudgetLevel = "budget" | "standard" | "premium";
 
@@ -19,9 +34,7 @@ type TripRequest = {
 };
 
 function isValidDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false;
-  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
 
   const date = new Date(`${value}T00:00:00.000Z`);
 
@@ -29,6 +42,18 @@ function isValidDate(value: string): boolean {
     !Number.isNaN(date.getTime()) &&
     date.toISOString().slice(0, 10) === value
   );
+}
+
+function getSchedulingPace(
+  travelStyle: string
+): "relaxed" | "balanced" | "packed" {
+  const style = travelStyle.toLowerCase();
+
+  if (style === "relaxation") return "relaxed";
+
+  if (style === "adventure") return "packed";
+
+  return "balanced";
 }
 
 export async function POST(request: NextRequest) {
@@ -164,7 +189,7 @@ export async function POST(request: NextRequest) {
     const numberOfDays =
       Math.round(
         (returnDate.getTime() - departure.getTime()) /
-          (1000 * 60 * 60 * 24)
+          86400000
       ) + 1;
 
     if (numberOfDays > 30) {
@@ -189,8 +214,7 @@ export async function POST(request: NextRequest) {
       preferences: trip.preferences.trim(),
     };
 
-    // Resolve the destination and determine its default currency.
-    // This uses the geocoding provider, not OpenAI.
+    // STEP 1: Resolve destination and currency.
 
     const destinationResult = await resolveDestinationCurrency(
       validatedTrip.destination
@@ -237,8 +261,8 @@ export async function POST(request: NextRequest) {
     const destinationCurrency = destinationResult.currency;
     const resolvedDestination = destinationResult.destination;
 
-    // DEVELOPMENT-ONLY VALIDATION MODE
-    // This mode performs destination lookup but never calls OpenAI.
+    // DEVELOPMENT-ONLY VALIDATION MODE.
+    // This mode deliberately skips place discovery and generation.
 
     if (
       process.env.NODE_ENV === "development" &&
@@ -248,7 +272,7 @@ export async function POST(request: NextRequest) {
         success: true,
         mode: "validation_only",
         message:
-          "Trip details validated and destination currency resolved. AI generation was skipped.",
+          "Trip details validated and destination currency resolved. Generation was skipped.",
         numberOfDays,
         trip: validatedTrip,
         resolvedDestination,
@@ -256,24 +280,84 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // REAL AI GENERATION STARTS HERE.
-    // No OpenAI request is made in validation-only mode.
+    // STEP 2: Check whether the resolved OSM object can be used
+    // by the current Overpass relation-based provider.
 
-    const apiKey = process.env.OPENAI_API_KEY;
-
-    if (!apiKey) {
+    if (
+      resolvedDestination.osmType !== "R" &&
+      resolvedDestination.osmType !== "relation"
+    ) {
       return NextResponse.json(
         {
           success: false,
-          message: "OpenAI API key is not configured.",
+          status: "unsupported_destination_boundary",
+          message:
+            "We identified this destination, but its map boundary is not currently supported for place discovery. Please try a larger nearby city or region.",
         },
-        { status: 500 }
+        { status: 422 }
       );
     }
 
-    const openai = new OpenAI({ apiKey });
+    // STEP 3: Discover real places using OpenStreetMap.
 
-    const prompt = `
+    const discoveredPlaces = await fetchDestinationPlaces(
+      resolvedDestination
+    );
+
+    // STEP 4: Validate the discovered place candidates.
+
+    const validationResult = validatePlaceCandidates(
+      discoveredPlaces
+    );
+
+    const validPlaces = validationResult.validPlaces;
+
+    // STEP 5: Generate trip days and schedule the places.
+
+    const tripDays = generateTripDays(
+      validatedTrip.departureDate,
+      validatedTrip.returnDate
+    );
+
+    const schedule = schedulePlacesAcrossDays(
+      tripDays,
+      validPlaces,
+      {
+        pace: getSchedulingPace(validatedTrip.travelStyle),
+      }
+    );
+
+    // STEP 6: Convert schedule and estimate activity costs.
+    // Budget level is now passed to the activity cost estimator.
+
+    const ruleBasedItinerary = adaptScheduleToItinerary(
+      schedule,
+      resolvedDestination.locationLabel,
+      Number(validatedTrip.travellers),
+      destinationCurrency,
+      validatedTrip.budgetLevel
+    );
+
+    // STEP 7: Optional AI mode.
+    // Rule-based generation is the default.
+    // Set TRIPMIND_AI_ENABLED=true to use the existing AI flow.
+
+    if (process.env.TRIPMIND_AI_ENABLED === "true") {
+      const apiKey = process.env.OPENAI_API_KEY;
+
+      if (!apiKey) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "OpenAI API key is not configured.",
+          },
+          { status: 500 }
+        );
+      }
+
+      const openai = new OpenAI({ apiKey });
+
+      const prompt = `
 You are TripMind AI, an intelligent travel itinerary planner.
 
 Create a practical, personalised, day-by-day travel itinerary.
@@ -293,112 +377,144 @@ Budget level: ${validatedTrip.budgetLevel}
 Travel style: ${validatedTrip.travelStyle}
 Additional preferences: ${validatedTrip.preferences || "None"}
 
+PLACES DISCOVERED FROM OPENSTREETMAP:
+
+${validPlaces.map((place) => `- ${place.name} (${place.category}), ${place.location}`).join("\n") || "No supported places were discovered."}
+
 REQUIREMENTS:
 
 1. Generate exactly ${numberOfDays} itinerary days.
 2. Start on ${validatedTrip.departureDate} and end on ${validatedTrip.returnDate}.
 3. Every day must have the correct sequential day number and date.
-4. Make activities relevant to the resolved destination.
-5. Avoid repeating the same attractions or activities across days.
-6. Make each day's title and description meaningful and distinct.
-7. Consider traveller count, total budget, budget level and travel style.
-8. Suggest realistic activity times and durations.
-9. All costs are estimates, not verified prices.
-10. Activity estimatedCost must be an estimated cost per traveller.
-11. totalEstimatedCost must represent the estimated total trip cost
-    for the entire group.
-12. Use ${destinationCurrency} for all monetary amounts.
-13. The itinerary currency field must be exactly "${destinationCurrency}".
-14. Do not claim that opening hours, availability or prices have
-    been verified.
-15. Include practical activities rather than generic filler.
+4. Prefer the discovered places listed above when relevant.
+5. Do not claim that an attraction was discovered if it is not in the supplied list.
+6. Avoid repeating attractions or activities across days.
+7. Make each day's title and description meaningful and distinct.
+8. Consider traveller count, total budget, budget level and travel style.
+9. Suggest realistic activity times and durations.
+10. All costs are estimates, not verified prices.
+11. Activity estimatedCost must be an estimated cost per traveller.
+12. totalEstimatedCost must represent the estimated total trip cost for the entire group.
+13. Use ${destinationCurrency} for all monetary amounts.
+14. The itinerary currency field must be exactly "${destinationCurrency}".
+15. Do not claim that opening hours, availability or prices have been verified.
 16. Make arrival and departure days practical when relevant.
 
 Return only information that follows the required response schema.
 `;
 
-    const response = await openai.responses.create({
-      model: "gpt-4o-mini",
-      input: prompt,
-      text: {
-        format: {
-          type: "json_schema",
-          name: "trip_itinerary",
-          strict: true,
-          schema: itinerarySchema,
+      const response = await openai.responses.create({
+        model: "gpt-4o-mini",
+        input: prompt,
+        text: {
+          format: {
+            type: "json_schema",
+            name: "trip_itinerary",
+            strict: true,
+            schema: itinerarySchema,
+          },
         },
-      },
-    });
+      });
 
-    if (!response.output_text) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "The AI did not return a complete itinerary.",
-        },
-        { status: 502 }
-      );
-    }
-
-    const itinerary = JSON.parse(response.output_text);
-
-    if (
-      !Array.isArray(itinerary.days) ||
-      itinerary.days.length !== numberOfDays
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "The generated itinerary has an incorrect number of days.",
-        },
-        { status: 502 }
-      );
-    }
-
-    if (itinerary.currency !== destinationCurrency) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "The generated itinerary used an incorrect destination currency.",
-        },
-        { status: 502 }
-      );
-    }
-
-    for (let index = 0; index < itinerary.days.length; index++) {
-      const expectedDate = new Date(
-        departure.getTime() + index * 86400000
-      )
-        .toISOString()
-        .slice(0, 10);
-
-      if (
-        itinerary.days[index].dayNumber !== index + 1 ||
-        itinerary.days[index].date !== expectedDate
-      ) {
+      if (!response.output_text) {
         return NextResponse.json(
           {
             success: false,
-            message: "The generated itinerary contains incorrect day dates.",
+            message: "The AI did not return a complete itinerary.",
           },
           { status: 502 }
         );
       }
+
+      const itinerary = JSON.parse(response.output_text);
+
+      if (
+        !Array.isArray(itinerary.days) ||
+        itinerary.days.length !== numberOfDays
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "The generated itinerary has an incorrect number of days.",
+          },
+          { status: 502 }
+        );
+      }
+
+      if (itinerary.currency !== destinationCurrency) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "The generated itinerary used an incorrect destination currency.",
+          },
+          { status: 502 }
+        );
+      }
+
+      for (let index = 0; index < itinerary.days.length; index++) {
+        const expectedDate = new Date(
+          departure.getTime() + index * 86400000
+        )
+          .toISOString()
+          .slice(0, 10);
+
+        if (
+          itinerary.days[index].dayNumber !== index + 1 ||
+          itinerary.days[index].date !== expectedDate
+        ) {
+          return NextResponse.json(
+            {
+              success: false,
+              message:
+                "The generated itinerary contains incorrect day dates.",
+            },
+            { status: 502 }
+          );
+        }
+      }
+
+      return NextResponse.json({
+        success: true,
+        mode: "ai_generated",
+        message: "AI itinerary generated successfully.",
+        numberOfDays,
+        trip: validatedTrip,
+        resolvedDestination,
+        currency: destinationCurrency,
+        itinerary,
+      });
     }
+
+    // STEP 8: Return the rule-based itinerary by default.
 
     return NextResponse.json({
       success: true,
-      mode: "ai_generated",
-      message: "AI itinerary generated successfully.",
+      mode: "rule_based",
+      message:
+        validPlaces.length > 0
+          ? "Your itinerary was generated using places discovered from OpenStreetMap."
+          : "Your trip was validated, but no supported places were discovered for this destination.",
       numberOfDays,
       trip: validatedTrip,
       resolvedDestination,
       currency: destinationCurrency,
-      itinerary,
+      itinerary: ruleBasedItinerary,
     });
   } catch (error) {
-    console.error("Itinerary generation error:", error);
+    if (isProviderError(error)) {
+      logProviderError(error);
+
+      const providerResponse = providerErrorToResponse(error);
+
+      return NextResponse.json(
+        providerResponse.body,
+        { status: providerResponse.status }
+      );
+    }
+
+    logUnexpectedError("Itinerary generation error:", error);
 
     return NextResponse.json(
       {

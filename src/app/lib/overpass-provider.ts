@@ -3,6 +3,14 @@ import type { GeocodingCandidate } from "./geocoding-provider";
 import type { OverpassElement } from "./place-provider";
 import { normalizeOverpassPlaces } from "./place-provider";
 
+import {
+  ProviderError,
+  createFetchProviderError,
+  getElapsedMs,
+  getHostFromUrl,
+  isProviderError,
+} from "./provider-http";
+
 const OVERPASS_ENDPOINT =
   "https://overpass-api.de/api/interpreter";
 
@@ -110,6 +118,7 @@ export async function fetchOverpassElements(
     options.fetchImpl ?? fetch;
 
   const controller = new AbortController();
+  const startedAt = performance.now();
 
   const timeout = setTimeout(
     () => controller.abort(),
@@ -117,34 +126,64 @@ export async function fetchOverpassElements(
   );
 
   try {
-    const response = await fetchImpl(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type":
-          "application/x-www-form-urlencoded",
-        Accept: "application/json",
-      },
-      body: new URLSearchParams({
-        data: query,
-      }).toString(),
-      signal: controller.signal,
-      cache: "no-store",
-    });
+    let response: Response;
+
+    try {
+      response = await fetchImpl(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type":
+            "application/x-www-form-urlencoded",
+          Accept: "application/json",
+          "User-Agent":
+            "TripMind/1.0 (local development project)",
+        },
+        body: new URLSearchParams({
+          data: query,
+        }).toString(),
+        signal: controller.signal,
+        cache: "no-store",
+      });
+    } catch (error) {
+      throw createFetchProviderError({
+        provider: "overpass",
+        url: endpoint,
+        startedAt,
+        error,
+        timeoutMessage:
+          "The Overpass API request timed out. Please try again later.",
+        networkMessage:
+          "Unable to connect to the place discovery service. Please try again later.",
+      });
+    }
 
     if (!response.ok) {
-      throw new Error(
-        `Overpass API request failed with HTTP ${response.status}.`
-      );
+      throw new ProviderError({
+        provider: "overpass",
+        kind: "http",
+        host: getHostFromUrl(endpoint),
+        elapsedMs: getElapsedMs(startedAt),
+        httpStatus: response.status,
+        publicMessage:
+          `Overpass API request failed with HTTP ${response.status}.`,
+      });
     }
 
     let data: unknown;
 
     try {
       data = await response.json();
-    } catch {
-      throw new Error(
-        "Overpass API returned an invalid JSON response."
-      );
+    } catch (error) {
+      throw new ProviderError({
+        provider: "overpass",
+        kind: "invalid_response",
+        host: getHostFromUrl(endpoint),
+        elapsedMs: getElapsedMs(startedAt),
+        detail: "invalid_json",
+        publicMessage:
+          "Overpass API returned an invalid JSON response.",
+        cause: error,
+      });
     }
 
     if (
@@ -154,25 +193,35 @@ export async function fetchOverpassElements(
         (data as Record<string, unknown>).elements
       )
     ) {
-      throw new Error(
-        "Overpass API response has an unexpected structure."
-      );
+      throw new ProviderError({
+        provider: "overpass",
+        kind: "invalid_response",
+        host: getHostFromUrl(endpoint),
+        elapsedMs: getElapsedMs(startedAt),
+        detail: "unexpected_response_structure",
+        publicMessage:
+          "Overpass API response has an unexpected structure.",
+      });
     }
 
     const result = data as OverpassResponse;
 
     return result.elements.filter(isOverpassElement);
   } catch (error) {
-    if (
-      error instanceof Error &&
-      error.name === "AbortError"
-    ) {
-      throw new Error(
-        "The Overpass API request timed out. Please try again later."
-      );
+    if (isProviderError(error)) {
+      throw error;
     }
 
-    throw error;
+    throw createFetchProviderError({
+      provider: "overpass",
+      url: endpoint,
+      startedAt,
+      error,
+      timeoutMessage:
+        "The Overpass API request timed out. Please try again later.",
+      networkMessage:
+        "Unable to process the place discovery request. Please try again later.",
+    });
   } finally {
     clearTimeout(timeout);
   }
