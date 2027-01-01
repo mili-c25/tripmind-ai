@@ -48,7 +48,9 @@ export default function BudgetCheck({ budget, level, travellers, nights, km, tic
       {rows.map(([name, amount]) => (
         <p key={name} className="flex justify-between py-1">
           <span>{name}</span>
-          <span>{rupees(amount)}</span>
+          <span>
+            {name === "Travel to and from" && !journey ? "Enter fare above" : rupees(amount)}
+          </span>
         </p>
       ))}
 
