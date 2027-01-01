@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "../components/Navbar";
+import DayRoutine, { type RoutineItem } from "../components/DayRoutine";
 
 type TripDetails = {
   destination: string;
@@ -65,6 +66,7 @@ type ItineraryResponse = {
   message: string;
   numberOfDays: number | null;
   itinerary: GeneratedItinerary | null;
+  routine?: { dayNumber: number; plan: RoutineItem[] }[];
 };
 
 export default function ResultsPage() {
@@ -493,7 +495,9 @@ export default function ResultsPage() {
                   <p className="text-base md:text-lg text-[#68766B] leading-relaxed mb-8">
                     {day.description}
                   </p>
-
+                  <DayRoutine
+  plan={itineraryResponse?.routine?.find((r) => r.dayNumber === day.dayNumber)?.plan ?? []}
+/>
                   <div className="border-t border-[#E8E0D2] pt-7">
                     <p className="text-sm uppercase tracking-widest text-[#A18A5A] mb-5 font-semibold">
                       Planned activities

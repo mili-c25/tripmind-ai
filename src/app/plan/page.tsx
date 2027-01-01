@@ -157,17 +157,18 @@ export default function PlanPage() {
         JSON.stringify(result.trip)
       );
 
+      
       // 13. Store the itinerary response and generation status
-      sessionStorage.setItem(
-        "tripmindItinerary",
-        JSON.stringify({
-          mode: result.mode,
-          message: result.message,
-          itinerary: result.itinerary ?? null,
-          numberOfDays: result.numberOfDays ?? null,
-        })
-      );
-
+sessionStorage.setItem(
+  "tripmindItinerary",
+  JSON.stringify({
+    mode: result.mode,
+    message: result.message,
+    itinerary: result.itinerary ?? null,
+    numberOfDays: result.numberOfDays ?? null,
+    routine: result.routine ?? [],
+  })
+);
       // 14. Navigate to the results page
       router.push("/results");
     } catch {

@@ -4,6 +4,8 @@ import OpenAI from "openai";
 import { itinerarySchema } from "../../lib/itinerary-schema";
 import { resolveDestinationCurrency } from "../../lib/destination-currency";
 import { fetchVerifiedPlaces } from "../../lib/places-adapter";
+import { buildRoutine } from "../../lib/routine";
+import { suggestMustSee } from "../../lib/must-see";
 
 import {
   generateTripDays,
@@ -327,9 +329,7 @@ export async function POST(request: NextRequest) {
     // resolved destination type.
 
     // Temporary list, only for testing Puri
-const mustSee = /puri/i.test(validatedTrip.destination)
-  ? ["Jagannath Temple", "Puri Beach", "Gundicha Temple"]
-  : [];
+const mustSee = await suggestMustSee(resolvedDestination.locationLabel);
 
 const discoveredPlaces = await fetchVerifiedPlaces(
   resolvedDestination.locationLabel,
@@ -370,6 +370,8 @@ const discoveredPlaces = await fetchVerifiedPlaces(
         destinationCurrency,
         validatedTrip.budgetLevel
       );
+
+      const routine = await buildRoutine(schedule);
 
     // STEP 6: Optional AI generation.
     // Rule-based generation remains the default.
@@ -547,6 +549,7 @@ Return only information that follows the required response schema.
       resolvedDestination,
       currency: destinationCurrency,
       itinerary: ruleBasedItinerary,
+      routine,
     });
   } catch (error) {
     if (isProviderError(error)) {

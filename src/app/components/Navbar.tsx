@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 
+
 export default function Navbar() {
   return (
     <nav className="sticky top-0 z-50 w-full bg-[#F8F5ED]/95 backdrop-blur-md border-b border-[#E8E0D2]">
