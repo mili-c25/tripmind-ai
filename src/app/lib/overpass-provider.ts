@@ -26,37 +26,137 @@ type OverpassOptions = {
   fetchImpl?: typeof fetch;
 };
 
+type OverpassDestination = Pick<
+  GeocodingCandidate,
+  "osmType" | "osmId"
+> &
+  Partial<
+    Pick<
+      GeocodingCandidate,
+      "name" | "latitude" | "longitude"
+    >
+  >;
+
+function isValidOsmId(osmId: number | null): boolean {
+  return (
+    osmId !== null &&
+    Number.isSafeInteger(osmId) &&
+    osmId > 0
+  );
+}
+
+function escapeOverpassString(value: string): string {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"');
+}
+
+function isValidCoordinates(
+  latitude: number,
+  longitude: number
+): boolean {
+  return (
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    longitude >= -180 &&
+    longitude <= 180
+  );
+}
+
+/**
+ * Builds an Overpass query for a destination.
+ *
+ * Relations:
+ * Uses the existing OSM relation-to-area conversion.
+ *
+ * Nodes and ways:
+ * Uses their coordinates to identify enclosing
+ * administrative areas through Overpass is_in().
+ *
+ * Retrieves a broad range of named attractions,
+ * including natural, cultural, recreational,
+ * historical and religious places.
+ */
 export function buildOverpassQuery(
-  candidate: Pick<GeocodingCandidate, "osmType" | "osmId">
+  candidate: OverpassDestination
 ): string {
-  if (
-    candidate.osmType !== "R" &&
-    candidate.osmType !== "relation"
-  ) {
-    throw new Error(
-      "This destination's OpenStreetMap object is not a supported relation."
-    );
+  if (!isValidOsmId(candidate.osmId)) {
+    throw new Error("Invalid OpenStreetMap object ID.");
   }
 
-  if (
-    candidate.osmId === null ||
-    !Number.isSafeInteger(candidate.osmId) ||
-    candidate.osmId <= 0
+  const osmType = candidate.osmType;
+
+  let areaResolution: string;
+
+  if (osmType === "R" || osmType === "relation") {
+    areaResolution = `
+rel(${candidate.osmId});
+map_to_area->.searchArea;
+`;
+  } else if (
+    osmType === "N" ||
+    osmType === "node" ||
+    osmType === "W" ||
+    osmType === "way"
   ) {
-    throw new Error("Invalid OpenStreetMap relation ID.");
+    if (
+      typeof candidate.latitude !== "number" ||
+      typeof candidate.longitude !== "number" ||
+      !isValidCoordinates(
+        candidate.latitude,
+        candidate.longitude
+      )
+    ) {
+      throw new Error(
+        "Valid destination coordinates are required to resolve its administrative boundary."
+      );
+    }
+
+    const destinationName = candidate.name?.trim();
+
+    if (!destinationName) {
+      throw new Error(
+        "A destination name is required to resolve its administrative boundary."
+      );
+    }
+
+    const escapedName =
+      escapeOverpassString(destinationName);
+
+    areaResolution = `
+is_in(${candidate.latitude},${candidate.longitude})->.candidateAreas;
+area.candidateAreas["boundary"="administrative"]["name"="${escapedName}"]->.searchArea;
+`;
+  } else {
+    throw new Error(
+      "This OpenStreetMap destination type is not supported."
+    );
   }
 
   return `
 [out:json][timeout:25];
 
-rel(${candidate.osmId});
-map_to_area->.searchArea;
+${areaResolution}
 
 (
-  nwr["name"]["tourism"~"^(museum|attraction|viewpoint)$"](area.searchArea);
-  nwr["name"]["natural"="beach"](area.searchArea);
-  nwr["name"]["leisure"="park"](area.searchArea);
+  // Cultural and popular tourist attractions.
+  nwr["name"]["tourism"~"^(museum|attraction|viewpoint|gallery|artwork|theme_park|zoo|aquarium)$"](area.searchArea);
+
+  // Natural attractions.
+  nwr["name"]["natural"~"^(beach|waterfall|peak|cave)$"](area.searchArea);
+
+  // Recreational and green spaces.
+  nwr["name"]["leisure"~"^(park|garden|nature_reserve)$"](area.searchArea);
+
+  // Historical landmarks and heritage locations.
   nwr["name"]["historic"](area.searchArea);
+  nwr["name"]["heritage"](area.searchArea);
+  nwr["name"]["heritage:operator"](area.searchArea);
+
+  // Religious places, including temples and other landmarks.
+  nwr["name"]["amenity"="place_of_worship"](area.searchArea);
 );
 
 out center tags;
@@ -103,7 +203,7 @@ function isOverpassElement(
 }
 
 export async function fetchOverpassElements(
-  candidate: Pick<GeocodingCandidate, "osmType" | "osmId">,
+  candidate: OverpassDestination,
   options: OverpassOptions = {}
 ): Promise<OverpassElement[]> {
   const query = buildOverpassQuery(candidate);

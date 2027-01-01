@@ -19,12 +19,16 @@ type PlaceMapping = {
 };
 
 /**
- * Maps supported OpenStreetMap tags into TripMind categories
- * and default visit durations.
+ * Maps globally relevant OpenStreetMap tags into TripMind
+ * categories and default visit durations.
+ *
+ * The goal is to include both popular attractions and
+ * lesser-known places without relying on destination names.
  */
 function mapPlaceTags(
   tags: Record<string, string>
 ): PlaceMapping | null {
+  // Museums and cultural attractions
   if (tags.tourism === "museum") {
     return {
       category: "culture",
@@ -32,10 +36,27 @@ function mapPlaceTags(
     };
   }
 
-  if (tags.tourism === "attraction") {
+  if (
+    tags.tourism === "gallery" ||
+    tags.tourism === "artwork"
+  ) {
+    return {
+      category: "culture",
+      visitDurationMinutes: 60,
+    };
+  }
+
+  // General tourist attractions
+  if (
+    tags.tourism === "attraction" ||
+    tags.tourism === "theme_park" ||
+    tags.tourism === "zoo" ||
+    tags.tourism === "aquarium"
+  ) {
     return {
       category: "sightseeing",
-      visitDurationMinutes: 90,
+      visitDurationMinutes:
+        tags.tourism === "theme_park" ? 180 : 90,
     };
   }
 
@@ -46,6 +67,7 @@ function mapPlaceTags(
     };
   }
 
+  // Natural attractions
   if (tags.natural === "beach") {
     return {
       category: "relaxation",
@@ -53,21 +75,58 @@ function mapPlaceTags(
     };
   }
 
-  if (tags.leisure === "park") {
+  if (
+    tags.natural === "waterfall" ||
+    tags.natural === "peak" ||
+    tags.natural === "cave"
+  ) {
+    return {
+      category: "sightseeing",
+      visitDurationMinutes: 90,
+    };
+  }
+
+  // Parks, gardens and nature areas
+  if (
+    tags.leisure === "park" ||
+    tags.leisure === "garden"
+  ) {
     return {
       category: "relaxation",
       visitDurationMinutes: 60,
     };
   }
 
-  if (tags.historic) {
+  if (tags.leisure === "nature_reserve") {
+    return {
+      category: "sightseeing",
+      visitDurationMinutes: 120,
+    };
+  }
+
+  // Historical and heritage attractions
+  if (
+    tags.historic ||
+    tags.heritage ||
+    tags["heritage:operator"]
+  ) {
     return {
       category: "culture",
       visitDurationMinutes: 60,
     };
   }
 
-  // Ordinary places of worship are excluded in this version.
+  // Religious and spiritual attractions.
+  // These are included because important temples,
+  // churches, mosques and other religious landmarks
+  // can be major tourist destinations worldwide.
+  if (tags.amenity === "place_of_worship") {
+    return {
+      category: "culture",
+      visitDurationMinutes: 60,
+    };
+  }
+
   return null;
 }
 
@@ -94,7 +153,9 @@ function estimatePlaceCost(
  * Normalises raw Overpass records into TripMind place candidates.
  *
  * This function does not verify opening hours, real-world status,
- * actual prices, or the accuracy of the source data.
+ * actual prices, popularity, or the accuracy of source data.
+ *
+ * Popularity and relevance ranking will be handled separately.
  */
 export function normalizeOverpassPlaces(
   elements: OverpassElement[],

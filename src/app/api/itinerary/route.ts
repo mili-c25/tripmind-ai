@@ -1,15 +1,16 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 
 import { itinerarySchema } from "../../lib/itinerary-schema";
 import { resolveDestinationCurrency } from "../../lib/destination-currency";
 import { fetchDestinationPlaces } from "../../lib/overpass-provider";
+
 import {
   generateTripDays,
   schedulePlacesAcrossDays,
   validatePlaceCandidates,
 } from "../../lib/itinerary-engine";
+
 import { adaptScheduleToItinerary } from "../../lib/itinerary-adapter";
 
 import {
@@ -26,15 +27,17 @@ type TripRequest = {
   departureCity: string;
   departureDate: string;
   returnDate: string;
-  travellers: string;
-  budget: string;
+  travellers: number | string;
+  budget: number | string;
   budgetLevel: string;
   travelStyle: string;
   preferences: string;
 };
 
 function isValidDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
 
   const date = new Date(`${value}T00:00:00.000Z`);
 
@@ -49,9 +52,13 @@ function getSchedulingPace(
 ): "relaxed" | "balanced" | "packed" {
   const style = travelStyle.toLowerCase();
 
-  if (style === "relaxation") return "relaxed";
+  if (style === "relaxation") {
+    return "relaxed";
+  }
 
-  if (style === "adventure") return "packed";
+  if (style === "adventure") {
+    return "packed";
+  }
 
   return "balanced";
 }
@@ -66,24 +73,26 @@ export async function POST(request: NextRequest) {
       Array.isArray(body)
     ) {
       return NextResponse.json(
-        { success: false, message: "Invalid request body." },
+        {
+          success: false,
+          message: "Invalid request body.",
+        },
         { status: 400 }
       );
     }
 
     const trip = body as TripRequest;
 
-    const requiredFields = [
+    const requiredStringFields = [
       "destination",
       "departureCity",
       "departureDate",
       "returnDate",
-      "travellers",
       "travelStyle",
       "budgetLevel",
     ] as const;
 
-    for (const field of requiredFields) {
+    for (const field of requiredStringFields) {
       if (
         typeof trip[field] !== "string" ||
         !trip[field].trim()
@@ -98,14 +107,59 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Accept traveller count as either a number or a string.
+
+    const travellersValue = Number(trip.travellers);
+
     if (
-      typeof trip.budget !== "string" ||
-      typeof trip.preferences !== "string"
+      !Number.isInteger(travellersValue) ||
+      travellersValue < 1 ||
+      travellersValue > 6
     ) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid budget or preferences.",
+          message: "Traveller count must be between 1 and 6.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Accept budget as either a number or a string.
+
+    if (
+      typeof trip.budget !== "number" &&
+      typeof trip.budget !== "string"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid budget.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const budgetValue = Number(trip.budget);
+
+    if (
+      !Number.isFinite(budgetValue) ||
+      budgetValue <= 0
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Budget must be a positive number.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (typeof trip.preferences !== "string") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid preferences.",
         },
         { status: 400 }
       );
@@ -130,6 +184,8 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    // Validate trip dates.
 
     if (
       !isValidDate(trip.departureDate) ||
@@ -162,30 +218,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!/^[1-6]$/.test(trip.travellers.trim())) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Traveller count must be between 1 and 6.",
-        },
-        { status: 400 }
-      );
-    }
-
-    if (trip.budget.trim()) {
-      const budgetValue = Number(trip.budget);
-
-      if (!Number.isFinite(budgetValue) || budgetValue <= 0) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Budget must be a positive number.",
-          },
-          { status: 400 }
-        );
-      }
-    }
-
     const numberOfDays =
       Math.round(
         (returnDate.getTime() - departure.getTime()) /
@@ -196,19 +228,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          message: "For now, itineraries are limited to 30 days.",
+          message:
+            "For now, itineraries are limited to 30 days.",
         },
         { status: 400 }
       );
     }
+
+    // Normalize request values before using them.
 
     const validatedTrip = {
       destination: trip.destination.trim(),
       departureCity: trip.departureCity.trim(),
       departureDate: trip.departureDate,
       returnDate: trip.returnDate,
-      travellers: trip.travellers.trim(),
-      budget: trip.budget.trim(),
+      travellers: String(travellersValue),
+      budget: String(budgetValue),
       budgetLevel: trip.budgetLevel.trim() as BudgetLevel,
       travelStyle: trip.travelStyle.trim(),
       preferences: trip.preferences.trim(),
@@ -216,9 +251,10 @@ export async function POST(request: NextRequest) {
 
     // STEP 1: Resolve destination and currency.
 
-    const destinationResult = await resolveDestinationCurrency(
-      validatedTrip.destination
-    );
+    const destinationResult =
+      await resolveDestinationCurrency(
+        validatedTrip.destination
+      );
 
     if (destinationResult.status === "ambiguous") {
       return NextResponse.json(
@@ -245,7 +281,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (destinationResult.status === "currency_unavailable") {
+    if (
+      destinationResult.status === "currency_unavailable"
+    ) {
       return NextResponse.json(
         {
           success: false,
@@ -259,10 +297,10 @@ export async function POST(request: NextRequest) {
     }
 
     const destinationCurrency = destinationResult.currency;
-    const resolvedDestination = destinationResult.destination;
+    const resolvedDestination =
+      destinationResult.destination;
 
     // DEVELOPMENT-ONLY VALIDATION MODE.
-    // This mode deliberately skips place discovery and generation.
 
     if (
       process.env.NODE_ENV === "development" &&
@@ -280,39 +318,25 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // STEP 2: Check whether the resolved OSM object can be used
-    // by the current Overpass relation-based provider.
+    // STEP 2: Discover real places.
+    //
+    // IMPORTANT:
+    // Do not restrict destinations to OSM relations here.
+    // The Overpass provider supports node, way and relation
+    // destination queries. Let the provider handle the
+    // resolved destination type.
 
-    if (
-      resolvedDestination.osmType !== "R" &&
-      resolvedDestination.osmType !== "relation"
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          status: "unsupported_destination_boundary",
-          message:
-            "We identified this destination, but its map boundary is not currently supported for place discovery. Please try a larger nearby city or region.",
-        },
-        { status: 422 }
-      );
-    }
+    const discoveredPlaces =
+      await fetchDestinationPlaces(resolvedDestination);
 
-    // STEP 3: Discover real places using OpenStreetMap.
+    // STEP 3: Validate discovered place candidates.
 
-    const discoveredPlaces = await fetchDestinationPlaces(
-      resolvedDestination
-    );
-
-    // STEP 4: Validate the discovered place candidates.
-
-    const validationResult = validatePlaceCandidates(
-      discoveredPlaces
-    );
+    const validationResult =
+      validatePlaceCandidates(discoveredPlaces);
 
     const validPlaces = validationResult.validPlaces;
 
-    // STEP 5: Generate trip days and schedule the places.
+    // STEP 4: Generate trip days and schedule places.
 
     const tripDays = generateTripDays(
       validatedTrip.departureDate,
@@ -323,24 +347,25 @@ export async function POST(request: NextRequest) {
       tripDays,
       validPlaces,
       {
-        pace: getSchedulingPace(validatedTrip.travelStyle),
+        pace: getSchedulingPace(
+          validatedTrip.travelStyle
+        ),
       }
     );
 
-    // STEP 6: Convert schedule and estimate activity costs.
-    // Budget level is now passed to the activity cost estimator.
+    // STEP 5: Convert schedule and estimate activity costs.
 
-    const ruleBasedItinerary = adaptScheduleToItinerary(
-      schedule,
-      resolvedDestination.locationLabel,
-      Number(validatedTrip.travellers),
-      destinationCurrency,
-      validatedTrip.budgetLevel
-    );
+    const ruleBasedItinerary =
+      adaptScheduleToItinerary(
+        schedule,
+        resolvedDestination.locationLabel,
+        Number(validatedTrip.travellers),
+        destinationCurrency,
+        validatedTrip.budgetLevel
+      );
 
-    // STEP 7: Optional AI mode.
-    // Rule-based generation is the default.
-    // Set TRIPMIND_AI_ENABLED=true to use the existing AI flow.
+    // STEP 6: Optional AI generation.
+    // Rule-based generation remains the default.
 
     if (process.env.TRIPMIND_AI_ENABLED === "true") {
       const apiKey = process.env.OPENAI_API_KEY;
@@ -349,7 +374,8 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             success: false,
-            message: "OpenAI API key is not configured.",
+            message:
+              "OpenAI API key is not configured.",
           },
           { status: 500 }
         );
@@ -372,14 +398,19 @@ Departure city: ${validatedTrip.departureCity}
 Departure date: ${validatedTrip.departureDate}
 Return date: ${validatedTrip.returnDate}
 Number of travellers: ${validatedTrip.travellers}
-Total budget: ${validatedTrip.budget || "Not specified"} ${destinationCurrency}
+Total budget: ${validatedTrip.budget} ${destinationCurrency}
 Budget level: ${validatedTrip.budgetLevel}
 Travel style: ${validatedTrip.travelStyle}
 Additional preferences: ${validatedTrip.preferences || "None"}
 
 PLACES DISCOVERED FROM OPENSTREETMAP:
 
-${validPlaces.map((place) => `- ${place.name} (${place.category}), ${place.location}`).join("\n") || "No supported places were discovered."}
+${validPlaces
+  .map(
+    (place) =>
+      `- ${place.name} (${place.category}), ${place.location}`
+  )
+  .join("\n") || "No supported places were discovered."}
 
 REQUIREMENTS:
 
@@ -420,13 +451,16 @@ Return only information that follows the required response schema.
         return NextResponse.json(
           {
             success: false,
-            message: "The AI did not return a complete itinerary.",
+            message:
+              "The AI did not return a complete itinerary.",
           },
           { status: 502 }
         );
       }
 
-      const itinerary = JSON.parse(response.output_text);
+      const itinerary = JSON.parse(
+        response.output_text
+      );
 
       if (
         !Array.isArray(itinerary.days) ||
@@ -453,7 +487,11 @@ Return only information that follows the required response schema.
         );
       }
 
-      for (let index = 0; index < itinerary.days.length; index++) {
+      for (
+        let index = 0;
+        index < itinerary.days.length;
+        index++
+      ) {
         const expectedDate = new Date(
           departure.getTime() + index * 86400000
         )
@@ -478,7 +516,8 @@ Return only information that follows the required response schema.
       return NextResponse.json({
         success: true,
         mode: "ai_generated",
-        message: "AI itinerary generated successfully.",
+        message:
+          "AI itinerary generated successfully.",
         numberOfDays,
         trip: validatedTrip,
         resolvedDestination,
@@ -487,7 +526,7 @@ Return only information that follows the required response schema.
       });
     }
 
-    // STEP 8: Return the rule-based itinerary by default.
+    // STEP 7: Return rule-based itinerary by default.
 
     return NextResponse.json({
       success: true,
@@ -506,7 +545,8 @@ Return only information that follows the required response schema.
     if (isProviderError(error)) {
       logProviderError(error);
 
-      const providerResponse = providerErrorToResponse(error);
+      const providerResponse =
+        providerErrorToResponse(error);
 
       return NextResponse.json(
         providerResponse.body,
@@ -514,12 +554,16 @@ Return only information that follows the required response schema.
       );
     }
 
-    logUnexpectedError("Itinerary generation error:", error);
+    logUnexpectedError(
+      "Itinerary generation error:",
+      error
+    );
 
     return NextResponse.json(
       {
         success: false,
-        message: "Unable to process the trip. Please try again.",
+        message:
+          "Unable to process the trip. Please try again.",
       },
       { status: 500 }
     );
