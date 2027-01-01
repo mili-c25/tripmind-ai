@@ -24,7 +24,7 @@ The project is built using Next.js, TypeScript and a modular architecture, combi
 
 ### Generated Trip Results
 
-![TripMind AI Results](screenshots/results.png)
+![Result Screenshot](screenshot/result.png)
 
 ---
 
