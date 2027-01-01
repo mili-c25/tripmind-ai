@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "../components/Navbar";
 import DayRoutine, { type RoutineItem } from "../components/DayRoutine";
+import BudgetCheck from "../components/BudgetCheck";
 
 type TripDetails = {
   destination: string;
@@ -14,6 +15,7 @@ type TripDetails = {
   budget: string;
   travelStyle: string;
   preferences: string;
+  budgetLevel?: string;
 };
 
 type Itinerary = {
@@ -118,12 +120,7 @@ export default function ResultsPage() {
     ["Trip duration", `${nights + 1} Days / ${nights} Nights`],
   ];
 
-  const breakdown = [
-    ["Accommodation", 40],
-    ["Transportation", 25],
-    ["Food & Dining", 20],
-    ["Activities & Experiences", 15],
-  ] as const;
+  
 
   return (
     <main className="min-h-screen bg-[#F8F5ED]">
@@ -217,34 +214,16 @@ export default function ResultsPage() {
         )}
       </section>
 
-      <section className="max-w-6xl mx-auto px-6 pb-20">
-        <div className="bg-[#183F32] rounded-3xl p-8 md:p-12 text-[#F8F5ED]">
-          <h2 className="text-3xl font-serif mb-5">Your Budget Overview</h2>
-          {hasBudget ? (
-            <>
-              <p className="text-5xl font-serif text-[#D7B875] mb-8">{money(budget)}</p>
-              <div className="space-y-6">
-                {breakdown.map(([name, percent]) => (
-                  <div key={name}>
-                    <div className="flex justify-between mb-2">
-                      <span>{name} ({percent}%)</span>
-                      <span className="text-[#D7B875]">{money((budget * percent) / 100)}</span>
-                    </div>
-                    <div className="h-3 rounded-full bg-[#49675B]">
-                      <div className="h-3 rounded-full bg-[#D7B875]" style={{ width: `${percent}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-8 text-sm text-[#D4DDD5]">
-                This is an illustrative split of your budget, not a calculated quotation.
-              </p>
-            </>
-          ) : (
-            <p className="text-[#D4DDD5]">You haven&apos;t specified a budget.</p>
-          )}
-        </div>
-      </section>
+     <section className="max-w-6xl mx-auto px-6 pb-20">
+  <BudgetCheck
+    budget={hasBudget ? budget : 0}
+    level={trip.budgetLevel ?? "standard"}
+    travellers={Number(trip.travellers)}
+    nights={nights}
+    km={(response?.routine ?? []).flatMap((d) => d.plan).reduce((sum, p) => sum + (p.travel?.km ?? 0), 0)}
+    tickets={((itinerary?.estimatedActivityCostMin ?? 0) + (itinerary?.estimatedActivityCostMax ?? 0)) / 2}
+  />
+</section>
     </main>
   );
 }
