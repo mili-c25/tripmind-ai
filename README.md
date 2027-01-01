@@ -24,7 +24,7 @@ The project is built using Next.js, TypeScript and a modular architecture, combi
 
 ### Generated Trip Results
 
-![Result Screenshot](screenshot/result.png)
+![Result Screenshot](screenshots/result.png)
 
 ---
 
