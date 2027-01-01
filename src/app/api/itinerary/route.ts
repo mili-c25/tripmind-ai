@@ -3,7 +3,7 @@ import OpenAI from "openai";
 
 import { itinerarySchema } from "../../lib/itinerary-schema";
 import { resolveDestinationCurrency } from "../../lib/destination-currency";
-import { fetchDestinationPlaces } from "../../lib/overpass-provider";
+import { fetchVerifiedPlaces } from "../../lib/places-adapter";
 
 import {
   generateTripDays,
@@ -326,8 +326,15 @@ export async function POST(request: NextRequest) {
     // destination queries. Let the provider handle the
     // resolved destination type.
 
-    const discoveredPlaces =
-      await fetchDestinationPlaces(resolvedDestination);
+    // Temporary list, only for testing Puri
+const mustSee = /puri/i.test(validatedTrip.destination)
+  ? ["Jagannath Temple", "Puri Beach", "Gundicha Temple"]
+  : [];
+
+const discoveredPlaces = await fetchVerifiedPlaces(
+  resolvedDestination.locationLabel,
+  mustSee
+);
 
     // STEP 3: Validate discovered place candidates.
 

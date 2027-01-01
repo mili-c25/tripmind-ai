@@ -1,6 +1,6 @@
 const KEY = process.env.GEOAPIFY_API_KEY!;
 
-async function geo(path: string, params: Record<string, string>) {
+export async function geo(path: string, params: Record<string, string>) {
   const qs = new URLSearchParams({ ...params, apiKey: KEY });
   const res = await fetch(`https://api.geoapify.com${path}?${qs}`);
   if (!res.ok) throw new Error(`Geoapify error ${res.status}`);
