@@ -1,3 +1,5 @@
+import DayMap from "./DayMap";
+
 export type RoutineItem = {
   time: string;
   type: string;
@@ -8,6 +10,7 @@ export type RoutineItem = {
 export default function DayRoutine({ plan }: { plan: RoutineItem[] }) {
   return (
     <div className="mb-8 space-y-3">
+        <DayMap plan={plan} />
       {plan.map((item, i) => {
         const previous = plan.slice(0, i).reverse().find((p) => p.place)?.place;
         const origin = previous ? `&origin=${previous.lat},${previous.lon}` : "";
@@ -19,7 +22,7 @@ export default function DayRoutine({ plan }: { plan: RoutineItem[] }) {
               <p className="font-semibold capitalize text-[#183F32]">
                 {item.type}: {item.place?.name ?? "No restaurant found nearby"}
               </p>
-              {item.travel && (
+              {item.travel && item.travel.km > 0 && (
                 <p className="text-sm text-[#68766B]">
                   About {item.travel.km} km, {item.travel.minutes} min (estimate)
                 </p>
