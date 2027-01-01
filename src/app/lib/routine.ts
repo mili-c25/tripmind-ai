@@ -3,7 +3,11 @@ import { findRestaurant } from "./restaurants";
 
 type Point = { lat: number; lon: number };
 
-// Estimate: straight line + 30% for roads, at 15 km/h
+export function toMinutes(time: string | undefined, fallback: number) {
+  const m = /^(\d{2}):(\d{2})$/.exec(time ?? "");
+  return m ? Number(m[1]) * 60 + Number(m[2]) : fallback;
+}
+
 function travel(a: Point, b: Point) {
   const km = Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180)) * 111 * 1.3;
   return { km: Math.round(km * 10) / 10, minutes: Math.ceil((km / 15) * 60) };
@@ -12,11 +16,16 @@ function travel(a: Point, b: Point) {
 const clock = (m: number) =>
   `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-export async function buildRoutine(schedule: ItinerarySchedule) {
+export async function buildRoutine(schedule: ItinerarySchedule, arrive: number, depart: number) {
   const used = new Set<string>();
   const routine = [];
 
-  for (const day of schedule.days) {
+  let lastPoint: Point | undefined;
+  for (const [index, day] of schedule.days.entries()) {
+    const isFirst = index === 0;
+    const isLast = index === schedule.days.length - 1;
+    const start = isFirst ? Math.max(540, arrive + 60) : 540;
+    const end = isLast ? depart - 120 : 1200;
     const stops = day.activities.map((a) => ({
       name: a.place.name,
       lat: a.place.latitude!,
@@ -29,10 +38,12 @@ export async function buildRoutine(schedule: ItinerarySchedule) {
       plan.push({ time: clock(time), type, place: await findRestaurant(at.lat, at.lon, used, categories) });
 
     if (stops.length) {
-      await meal("breakfast", 480, stops[0], "catering.cafe,catering.restaurant");
-      let now = 540;
+      if (start === 540 && end >= 540) {
+        await meal("breakfast", 480, stops[0], "catering.cafe,catering.restaurant");
+      }
+      let now = start;
       let last = stops[0];
-      let hadLunch = false;
+      let hadLunch = start >= 900;
 
       for (const stop of stops) {
         if (!hadLunch && now >= 750) {
@@ -41,18 +52,22 @@ export async function buildRoutine(schedule: ItinerarySchedule) {
           hadLunch = true;
         }
         const trip = travel(last, stop);
+        if (now + trip.minutes + stop.minutes > end) continue;
         now += trip.minutes;
         plan.push({ time: clock(now), type: "visit", place: stop, travel: trip });
         now += stop.minutes;
         last = stop;
       }
 
-      if (!hadLunch) {
+      if (!hadLunch && end >= 780) {
         now = Math.max(now, 780);
         await meal("lunch", now, last);
         now += 60;
       }
-      await meal("dinner", Math.max(now, 1200), last);
+            if (!isLast || end >= 1200) await meal("dinner", Math.max(now, 1200), last);
+      lastPoint = last;
+    } else if (isLast && lastPoint && depart > 540) {
+      await meal("breakfast", 480, lastPoint, "catering.cafe,catering.restaurant");
     }
 
     routine.push({ dayNumber: day.dayNumber, date: day.date, plan });

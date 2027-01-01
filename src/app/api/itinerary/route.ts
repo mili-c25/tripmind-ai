@@ -4,7 +4,7 @@ import OpenAI from "openai";
 import { itinerarySchema } from "../../lib/itinerary-schema";
 import { resolveDestinationCurrency } from "../../lib/destination-currency";
 import { fetchVerifiedPlaces } from "../../lib/places-adapter";
-import { buildRoutine } from "../../lib/routine";
+import { buildRoutine, toMinutes } from "../../lib/routine";
 import { suggestMustSee } from "../../lib/must-see";
 
 import {
@@ -34,6 +34,8 @@ type TripRequest = {
   budgetLevel: string;
   travelStyle: string;
   preferences: string;
+  arrivalTime?: string;
+  departureTime?: string;
 };
 
 function isValidDate(value: string): boolean {
@@ -350,15 +352,18 @@ const discoveredPlaces = await fetchVerifiedPlaces(
       validatedTrip.returnDate
     );
 
-    const schedule = schedulePlacesAcrossDays(
-      tripDays,
-      validPlaces,
-      {
-        pace: getSchedulingPace(
-          validatedTrip.travelStyle
-        ),
-      }
-    );
+    const arrive = toMinutes(trip.arrivalTime, 480);
+const depart = toMinutes(trip.departureTime, 1080);
+
+const schedule = schedulePlacesAcrossDays(
+  tripDays,
+  validPlaces,
+  {
+    pace: getSchedulingPace(validatedTrip.travelStyle),
+    arrivalDayMinutes: Math.max(0, Math.min(480, 1080 - Math.max(540, arrive + 60))),
+    departureDayMinutes: Math.max(0, Math.min(480, depart - 660)),
+  }
+);
 
     // STEP 5: Convert schedule and estimate activity costs.
 
@@ -371,7 +376,7 @@ const discoveredPlaces = await fetchVerifiedPlaces(
         validatedTrip.budgetLevel
       );
 
-      const routine = await buildRoutine(schedule);
+      const routine = await buildRoutine(schedule, arrive, depart);
 
     // STEP 6: Optional AI generation.
     // Rule-based generation remains the default.

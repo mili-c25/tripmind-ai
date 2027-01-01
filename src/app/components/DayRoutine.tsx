@@ -10,7 +10,7 @@ export type RoutineItem = {
 export default function DayRoutine({ plan }: { plan: RoutineItem[] }) {
   return (
     <div className="mb-8 space-y-3">
-        <DayMap plan={plan} />
+      {plan.some((p) => p.place) && <DayMap plan={plan} />}
       {plan.map((item, i) => {
         const previous = plan.slice(0, i).reverse().find((p) => p.place)?.place;
         const origin = previous ? `&origin=${previous.lat},${previous.lon}` : "";
