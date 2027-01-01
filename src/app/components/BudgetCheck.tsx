@@ -16,20 +16,22 @@ type Props = {
   nights: number;
   km: number;
   tickets: number;
+  estimate: number;
 };
 
 const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
-export default function BudgetCheck({ budget, level, travellers, nights, km, tickets }: Props) {
+export default function BudgetCheck({ budget, level, travellers, nights, km, tickets,estimate }: Props) {
   const [journey, setJourney] = useState(0);
   const rate = RATES[level as keyof typeof RATES] ?? RATES.standard;
 
+  const fare = journey || estimate;
   const rows: [string, number][] = [
     ["Stay (2 people per room)", Math.ceil(travellers / 2) * rate.room * nights],
     ["Food", travellers * rate.food * (nights + 1)],
     ["Local transport", Math.ceil(travellers / 3) * rate.km * km],
     ["Entry tickets", tickets],
-    ["Travel to and from", journey],
+    ["Travel to and from", fare],
   ];
   const total = rows.reduce((sum, [, amount]) => sum + amount, 0);
   const left = budget - total;
@@ -39,7 +41,7 @@ export default function BudgetCheck({ budget, level, travellers, nights, km, tic
       <h2 className="mb-5 text-3xl font-serif">Budget Check</h2>
 
       <label className="mb-6 block text-sm">
-        Your total round-trip fare (₹)
+        Your actual round-trip fare, if you know it (₹)
         <input type="number" min="0" value={journey || ""}
           onChange={(e) => setJourney(Math.max(0, Number(e.target.value)))}
           className="mt-2 block rounded-xl bg-white px-4 py-3 text-[#183F32]" />
@@ -49,7 +51,7 @@ export default function BudgetCheck({ budget, level, travellers, nights, km, tic
         <p key={name} className="flex justify-between py-1">
           <span>{name}</span>
           <span>
-            {name === "Travel to and from" && !journey ? "Enter fare above" : rupees(amount)}
+            {rupees(amount)}
           </span>
         </p>
       ))}
@@ -66,7 +68,7 @@ export default function BudgetCheck({ budget, level, travellers, nights, km, tic
             : `Over budget by about ${rupees(-left)}. Try a lower budget level or fewer nights.`}
         </p>
       )}
-      <p className="mt-3 text-sm text-[#D4DDD5]">Estimates only. Add your fare for a complete total.</p>
+    <p className="mt-3 text-sm text-[#D4DDD5]">Fare is a rough distance-based estimate, not a ticket price.</p>
     </div>
   );
 }

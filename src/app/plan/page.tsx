@@ -127,6 +127,7 @@ export default function PlanPage() {
           itinerary: result.itinerary ?? null,
           numberOfDays: result.numberOfDays ?? null,
           routine: result.routine ?? [],
+          fare: result.fare ?? 0,
         })
       );
 

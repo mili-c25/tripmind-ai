@@ -32,6 +32,7 @@ type ItineraryResponse = {
   message: string;
   itinerary: Itinerary | null;
   routine?: { dayNumber: number; plan: RoutineItem[] }[];
+  fare?: number;
 };
 
 const travelStyles: Record<string, string> = {
@@ -216,13 +217,14 @@ export default function ResultsPage() {
 
      <section className="max-w-6xl mx-auto px-6 pb-20">
   <BudgetCheck
+    estimate={response?.fare ?? 0}
     budget={hasBudget ? budget : 0}
     level={trip.budgetLevel ?? "standard"}
     travellers={Number(trip.travellers)}
     nights={nights}
     km={(response?.routine ?? []).flatMap((d) => d.plan).reduce((sum, p) => sum + (p.travel?.km ?? 0), 0)}
     tickets={((itinerary?.estimatedActivityCostMin ?? 0) + (itinerary?.estimatedActivityCostMax ?? 0)) / 2}
-  />
+     />
 </section>
     </main>
   );

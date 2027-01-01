@@ -6,6 +6,7 @@ import { resolveDestinationCurrency } from "../../lib/destination-currency";
 import { fetchVerifiedPlaces } from "../../lib/places-adapter";
 import { buildRoutine, findHotel, toMinutes } from "../../lib/routine";
 import { suggestMustSee } from "../../lib/must-see";
+import { estimateFare } from "../../lib/fare";
 
 import {
   generateTripDays,
@@ -380,6 +381,9 @@ const schedule = schedulePlacesAcrossDays(
       const hotel = await findHotel(trip.hotel, resolvedDestination.locationLabel);
       console.log("Hotel found:", hotel);
 const routine = await buildRoutine(schedule, arrive, depart, hotel);
+const fare = await estimateFare(validatedTrip.departureCity, resolvedDestination,
+  validatedTrip.budgetLevel, travellersValue);
+  console.log("Fare estimate:", fare, validatedTrip.departureCity);
 
     // STEP 6: Optional AI generation.
     // Rule-based generation remains the default.
@@ -558,6 +562,7 @@ Return only information that follows the required response schema.
       currency: destinationCurrency,
       itinerary: ruleBasedItinerary,
       routine,
+      fare,
     });
   } catch (error) {
     if (isProviderError(error)) {
