@@ -16,6 +16,7 @@ type TripFormData = {
   budgetLevel: string;
   travelStyle: string;
   preferences: string;
+  hotel: string;
 };
 
 const inputClass =
@@ -37,6 +38,7 @@ export default function PlanPage() {
     budgetLevel: "",
     travelStyle: "",
     preferences: "",
+    hotel: "",
   });
 
   const [errors, setErrors] = useState<string[]>([]);
@@ -190,6 +192,13 @@ export default function PlanPage() {
               </div>
             </div>
 
+            <div>
+  <label className={labelClass}>Hotel name or area (optional)</label>
+  <input type="text" name="hotel" value={formData.hotel} onChange={handleChange}
+    placeholder="e.g. Swargadwar" className={inputClass} />
+</div> 
+
+            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className={labelClass}>Arrival time on first day (optional)</label>

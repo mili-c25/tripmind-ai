@@ -1,5 +1,6 @@
 import { geo } from "./places";
 
+const NOT_A_MEAL_PLACE = /supplier|caterer|sweets?\b|wine|liquor|\bpaan\b/i;
 export async function findRestaurant(
   lat: number, lon: number, used: Set<string>, categories = "catering.restaurant"
 ) {
@@ -13,7 +14,7 @@ export async function findRestaurant(
       bias: `proximity:${lon},${lat}`,
       limit: "40",
     });
-    const named = list.filter((p: any) => p.name);
+   const named = list.filter((p: any) => p.name && !NOT_A_MEAL_PLACE.test(p.name));
     fallback ??= named[0];
     const pick = named.find((p: any) => !used.has(p.name));
 

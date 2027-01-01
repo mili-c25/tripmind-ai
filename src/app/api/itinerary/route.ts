@@ -4,7 +4,7 @@ import OpenAI from "openai";
 import { itinerarySchema } from "../../lib/itinerary-schema";
 import { resolveDestinationCurrency } from "../../lib/destination-currency";
 import { fetchVerifiedPlaces } from "../../lib/places-adapter";
-import { buildRoutine, toMinutes } from "../../lib/routine";
+import { buildRoutine, findHotel, toMinutes } from "../../lib/routine";
 import { suggestMustSee } from "../../lib/must-see";
 
 import {
@@ -36,6 +36,7 @@ type TripRequest = {
   preferences: string;
   arrivalTime?: string;
   departureTime?: string;
+  hotel?: string;
 };
 
 function isValidDate(value: string): boolean {
@@ -376,7 +377,9 @@ const schedule = schedulePlacesAcrossDays(
         validatedTrip.budgetLevel
       );
 
-      const routine = await buildRoutine(schedule, arrive, depart);
+      const hotel = await findHotel(trip.hotel, resolvedDestination.locationLabel);
+      console.log("Hotel found:", hotel);
+const routine = await buildRoutine(schedule, arrive, depart, hotel);
 
     // STEP 6: Optional AI generation.
     // Rule-based generation remains the default.
