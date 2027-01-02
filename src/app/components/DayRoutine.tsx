@@ -27,7 +27,7 @@ export default function DayRoutine({ plan }: { plan: RoutineItem[] }) {
                 {ICONS[item.type]}
               </span>
               <Reveal>
-              <div className={`rounded-2xl border p-4 ${isVisit ? "border-[#FFB36B] bg-white shadow-sm" : "border-[#E3EDF5] bg-[#FAFCFE]"}`}>
+              <div className={`rounded-2xl border p-4 ${isVisit ? "border-[#FFB36B] bg-white shadow-sm" : "border-[#F6D5C3] bg-[#FFF8F1]"}`}>
                 <p className="text-xs font-semibold uppercase tracking-widest text-[#C2410C]">
                   {item.time} · {item.type}
                 </p>
@@ -35,7 +35,7 @@ export default function DayRoutine({ plan }: { plan: RoutineItem[] }) {
                   {item.place?.name ?? "No restaurant found nearby"}
                 </p>
                 {item.travel && item.travel.km > 0 && (
-                  <p className="text-sm text-[#556B7D]">
+                  <p className="text-sm text-[#6B5570]">
                     About {item.travel.km} km · {item.travel.minutes} min
                   </p>
                 )}

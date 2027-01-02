@@ -20,7 +20,7 @@ type TripFormData = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-[#F6D5C3] bg-[#FAFCFE] px-5 py-4 text-sm text-[#3D1F47] outline-none focus:border-[#C2410C] transition";
+  "w-full rounded-xl border border-[#F6D5C3] bg-[#FFF8F1] px-5 py-4 text-sm text-[#3D1F47] outline-none focus:border-[#C2410C] transition";
 const labelClass = "block text-sm font-medium text-[#3D1F47] mb-3";
 
 export default function PlanPage() {
@@ -140,7 +140,7 @@ export default function PlanPage() {
   };
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen bg-gradient-to-b from-[#FFE7C2] via-[#FFF8F1] to-[#FFE3D3]">
       <Navbar />
 
       <section className="max-w-5xl mx-auto px-6 pt-16 pb-10 text-center">
@@ -150,19 +150,19 @@ export default function PlanPage() {
         <h1 className="text-4xl md:text-6xl font-serif text-[#3D1F47] mb-5">
           Plan Your Next Adventure
         </h1>
-        <p className="text-[#556B7D] text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
+        <p className="text-[#6B5570] text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
           Tell us what you have in mind. Let TripMind AI help you create a
           journey filled with unforgettable experiences.
         </p>
       </section>
 
       <section className="max-w-5xl mx-auto px-6 pb-20">
-        <div className="bg-white rounded-3xl shadow-sm border border-[#F6D5C3] p-8 md:p-12">
+        <div className="rise bg-white rounded-3xl shadow-xl border border-[#F6D5C3] p-8 md:p-12">
           <div className="mb-10">
             <h2 className="text-2xl font-serif text-[#3D1F47] mb-2">
               Let&apos;s design your journey
             </h2>
-            <p className="text-sm text-[#6E8494]">Share a few details to get started.</p>
+            <p className="text-sm text-[#6B5570]">Share a few details to get started.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-8">
@@ -232,7 +232,7 @@ export default function PlanPage() {
                 <input type="number" name="budget" value={formData.budget}
                   onChange={handleChange} min="0" placeholder="e.g. 50000"
                   className={inputClass} />
-                <p className="text-xs text-[#8397A6] mt-2">
+                <p className="text-xs text-[#6B5570] mt-2">
                   Enter the total budget for your group.
                 </p>
               </div>
@@ -247,7 +247,7 @@ export default function PlanPage() {
                 <option value="standard">Standard - Comfortable and balanced</option>
                 <option value="premium">Premium - Higher comfort and luxury</option>
               </select>
-              <p className="text-xs text-[#8397A6] mt-2">
+              <p className="text-xs text-[#6B5570] mt-2">
                 This helps us estimate a realistic spending range for your trip.
               </p>
             </div>
@@ -294,7 +294,7 @@ export default function PlanPage() {
                 {isSubmitting ? "Preparing Your Trip..." : "Create My Travel Plan"}
                 {!isSubmitting && <span className="ml-3 text-[#FFB36B]">✧</span>}
               </button>
-              <p className="text-center text-xs text-[#8397A6] mt-4">
+              <p className="text-center text-xs text-[#6B5570] mt-4">
                 Your next unforgettable journey starts with one click.
               </p>
             </div>

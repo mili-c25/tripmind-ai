@@ -63,7 +63,7 @@ const money = (amount: number | null, currency = "INR") =>
         maximumFractionDigits: 0,
       }).format(amount);
 
-const card = "bg-white rounded-3xl border border-[#F6D5C3] shadow-sm p-4 md:p-10";
+const card = "rise bg-white rounded-3xl border border-[#F6D5C3] shadow-sm p-4 md:p-10";
 
 export default function ResultsPage() {
   const [trip, setTrip] = useState<TripDetails | null>(null);
@@ -86,11 +86,11 @@ export default function ResultsPage() {
 
   if (isLoading || !trip) {
     return (
-      <main className="min-h-screen">
+      <main className="min-h-screen bg-gradient-to-b from-[#FFE7C2] via-[#FFF8F1] to-[#FFE3D3]">
         <Navbar />
         <section className="min-h-[75vh] flex flex-col items-center justify-center px-6 text-center">
           {isLoading ? (
-            <p className="text-[#556B7D]">Preparing your travel overview...</p>
+            <p className="text-[#6B5570]">Preparing your travel overview...</p>
           ) : (
             <>
               <h1 className="text-4xl font-serif text-[#3D1F47] mb-6">No Travel Plan Found</h1>
@@ -124,13 +124,13 @@ export default function ResultsPage() {
   
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen bg-gradient-to-b from-[#FFE7C2] via-[#FFF8F1] to-[#FFE3D3]">
       <Navbar />
 
       <section className="max-w-6xl mx-auto px-6 pt-16 pb-12">
         <p className="text-sm tracking-[4px] uppercase text-[#C2410C] mb-4">Your journey starts here</p>
         <h1 className="text-4xl md:text-6xl font-serif text-[#3D1F47] mb-6">Your Travel Overview</h1>
-        <p className="text-[#556B7D]">
+        <p className="text-[#6B5570]">
           Your upcoming adventure to{" "}
           <span className="font-semibold text-[#3D1F47]">{trip.destination}</span>.
         </p>
@@ -146,14 +146,14 @@ export default function ResultsPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {overview.map(([label, value]) => (
-              <div key={label} className="bg-[#FAFCFE] border border-[#E3EDF5] rounded-2xl p-6">
-                <p className="text-sm uppercase tracking-widest text-[#6E8494] mb-3">{label}</p>
+              <div key={label} className="bg-[#FFF8F1] border border-[#F6D5C3] rounded-2xl p-6">
+                <p className="text-sm uppercase tracking-widest text-[#6B5570] mb-3">{label}</p>
                 <p className="text-lg font-semibold text-[#3D1F47]">{value}</p>
               </div>
             ))}
           </div>
           {trip.preferences && (
-            <p className="mt-9 border-t border-[#F6D5C3] pt-7 text-[#556B7D]">{trip.preferences}</p>
+            <p className="mt-9 border-t border-[#F6D5C3] pt-7 text-[#6B5570]">{trip.preferences}</p>
           )}
         </div>
       </section>
@@ -164,13 +164,13 @@ export default function ResultsPage() {
         {itinerary ? (
           <div className="space-y-7">
             <div className={card}>
-              <p className="text-[#556B7D] leading-relaxed">{itinerary.tripSummary}</p>
+              <p className="text-[#6B5570] leading-relaxed">{itinerary.tripSummary}</p>
               <p className="mt-5 text-[#3D1F47] font-semibold">
                 {isRuleBased
                   ? `Estimated activity cost (group): ${money(itinerary.estimatedActivityCostMin ?? null, itinerary.currency)} – ${money(itinerary.estimatedActivityCostMax ?? null, itinerary.currency)}`
                   : `Estimated total cost: ${money(itinerary.totalEstimatedCost, itinerary.currency)}`}
               </p>
-              <p className="text-sm text-[#6E8494] mt-2">
+              <p className="text-sm text-[#6B5570] mt-2">
                 Estimates only, not verified prices. Stay, meals and transport are not included in the activity cost.
               </p>
             </div>
@@ -188,7 +188,7 @@ export default function ResultsPage() {
                   <h3 className="text-2xl md:text-3xl font-serif text-[#3D1F47] mb-6">{day.title}</h3>
 
                   {(isFirst || isLast) && (
-                    <p className="mb-4 rounded-xl bg-[#FFEBDD] p-4 text-sm text-[#3E5568]">
+                    <p className="mb-4 rounded-xl bg-[#FFEBDD] p-4 text-sm text-[#6B5570]">
                       {isFirst
                         ? "Arrival day: sightseeing starts about an hour after you arrive (8:00 AM assumed if left blank)."
                         : "Departure day: sightseeing ends about 2 hours before you leave (6:00 PM assumed if left blank)."}
@@ -196,7 +196,7 @@ export default function ResultsPage() {
                   )}
 
                   {!plan.some((p) => p.type === "visit") && (
-                    <p className="mb-6 text-[#556B7D]">No sightseeing is planned for this day.</p>
+                    <p className="mb-6 text-[#6B5570]">No sightseeing is planned for this day.</p>
                   )}
 
                   <DayRoutine plan={plan} />
@@ -204,13 +204,13 @@ export default function ResultsPage() {
               );
             })}
 
-            <p className="text-sm text-[#6E8494] text-center">
+            <p className="text-sm text-[#6B5570] text-center">
               Place data © OpenStreetMap contributors, Powered by Geoapify. Check opening hours before visiting.
             </p>
           </div>
         ) : (
           <div className={card}>
-            <p className="text-[#556B7D]">{response?.message || "Itinerary not available yet."}</p>
+            <p className="text-[#6B5570]">{response?.message || "Itinerary not available yet."}</p>
           </div>
         )}
       </section>
