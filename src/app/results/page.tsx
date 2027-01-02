@@ -63,7 +63,7 @@ const money = (amount: number | null, currency = "INR") =>
         maximumFractionDigits: 0,
       }).format(amount);
 
-const card = "bg-white rounded-3xl border border-[#E8E0D2] shadow-sm p-7 md:p-10";
+const card = "bg-white rounded-3xl border border-[#E8E0D2] shadow-sm p-4 md:p-10";
 
 export default function ResultsPage() {
   const [trip, setTrip] = useState<TripDetails | null>(null);

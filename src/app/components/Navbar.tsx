@@ -1,50 +1,16 @@
-
 import Link from "next/link";
-
 
 export default function Navbar() {
   return (
-    <nav className="sticky top-0 z-50 w-full bg-[#F8F5ED]/95 backdrop-blur-md border-b border-[#E8E0D2]">
-      <div className="max-w-7xl mx-auto px-8 py-5 flex items-center justify-between">
-
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-11 h-11 rounded-xl bg-[#183F32] flex items-center justify-center shadow-sm group-hover:rotate-12 transition-transform duration-300">
-            <span className="text-[#D7B875] text-2xl">✧</span>
-          </div>
-
-          <div className="flex flex-col">
-            <span className="text-xl font-serif font-bold tracking-wide text-[#183F32]">
-              TRIPMIND
-            </span>
-            <span className="text-[9px] tracking-[3px] text-[#A18A5A]">
-              AI TRAVEL STUDIO
-            </span>
-          </div>
+    <nav className="sticky top-0 z-50 w-full border-b border-[#E8E0D2] bg-[#F8F5ED]/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6 md:py-4">
+        <Link href="/" className="flex items-center gap-2 font-serif text-lg font-bold tracking-wide text-[#183F32]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#183F32] text-[#D7B875]">✧</span>
+          TRIPMIND
         </Link>
-
-        {/* Navigation */}
-        <div className="hidden md:flex items-center gap-10">
-          <Link
-            href="/"
-            className="text-sm text-[#46564B] hover:text-[#B18A48] transition-colors"
-          >
-            Explore
-          </Link>
-
-          
-
-          <Link
-            href="/plan"
-            className="group flex items-center gap-3 bg-[#183F32] text-[#F8F5ED] px-6 py-3 rounded-full text-sm hover:bg-[#285743] hover:shadow-lg transition-all duration-300"
-          >
-            Plan your journey
-            <span className="text-[#D7B875] group-hover:translate-x-1 transition-transform">
-              ↗
-            </span>
-          </Link>
-        </div>
-
+        <Link href="/plan" className="rounded-full bg-[#183F32] px-4 py-2.5 text-sm text-[#F8F5ED] hover:bg-[#285743]">
+          Plan trip ↗
+        </Link>
       </div>
     </nav>
   );

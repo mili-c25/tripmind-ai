@@ -42,5 +42,5 @@ export default function DayMap({ plan }: { plan: RoutineItem[] }) {
     };
   }, [plan]);
 
-  return <div ref={box} className="relative z-0 h-80 w-full rounded-2xl" />;
+  return <div ref={box} className="relative z-0 h-56 md:h-80 w-full rounded-2xl" />;
 }
