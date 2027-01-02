@@ -25,14 +25,14 @@ export default function DayMap({ plan }: { plan: RoutineItem[] }) {
         const icon = L.divIcon({
           className: "",
           iconSize: [28, 28],
-          html: `<div style="width:28px;height:28px;border-radius:50%;background:#183F32;color:white;display:flex;align-items:center;justify-content:center">${i + 1}</div>`,
+          html: `<div style="width:28px;height:28px;border-radius:50%;background:#0B3C5D;color:white;display:flex;align-items:center;justify-content:center">${i + 1}</div>`,
         });
         const label = document.createElement("span");
         label.textContent = places[i].name;
         L.marker(point, { icon }).bindPopup(label).addTo(map!);
       });
 
-      L.polyline(points, { color: "#A18A5A", dashArray: "6" }).addTo(map);
+      L.polyline(points, { color: "#D9572B", dashArray: "6" }).addTo(map);
       map.fitBounds(points, { padding: [30, 30] });
     });
 

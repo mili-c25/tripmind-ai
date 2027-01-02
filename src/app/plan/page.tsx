@@ -20,8 +20,8 @@ type TripFormData = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-[#E8E0D2] bg-[#FCFBF8] px-5 py-4 text-sm text-[#183F32] outline-none focus:border-[#A18A5A] transition";
-const labelClass = "block text-sm font-medium text-[#183F32] mb-3";
+  "w-full rounded-xl border border-[#D8E5EF] bg-[#FAFCFE] px-5 py-4 text-sm text-[#0B3C5D] outline-none focus:border-[#D9572B] transition";
+const labelClass = "block text-sm font-medium text-[#0B3C5D] mb-3";
 
 export default function PlanPage() {
   const router = useRouter();
@@ -140,29 +140,29 @@ export default function PlanPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F8F5ED]">
+    <main className="min-h-screen bg-[#F5F9FC]">
       <Navbar />
 
       <section className="max-w-5xl mx-auto px-6 pt-16 pb-10 text-center">
-        <p className="text-sm tracking-[4px] text-[#A18A5A] uppercase mb-4">
+        <p className="text-sm tracking-[4px] text-[#D9572B] uppercase mb-4">
           Your journey begins here
         </p>
-        <h1 className="text-4xl md:text-6xl font-serif text-[#183F32] mb-5">
+        <h1 className="text-4xl md:text-6xl font-serif text-[#0B3C5D] mb-5">
           Plan Your Next Adventure
         </h1>
-        <p className="text-[#68766B] text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
+        <p className="text-[#556B7D] text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
           Tell us what you have in mind. Let TripMind AI help you create a
           journey filled with unforgettable experiences.
         </p>
       </section>
 
       <section className="max-w-5xl mx-auto px-6 pb-20">
-        <div className="bg-white rounded-3xl shadow-sm border border-[#E8E0D2] p-8 md:p-12">
+        <div className="bg-white rounded-3xl shadow-sm border border-[#D8E5EF] p-8 md:p-12">
           <div className="mb-10">
-            <h2 className="text-2xl font-serif text-[#183F32] mb-2">
+            <h2 className="text-2xl font-serif text-[#0B3C5D] mb-2">
               Let&apos;s design your journey
             </h2>
-            <p className="text-sm text-[#849087]">Share a few details to get started.</p>
+            <p className="text-sm text-[#6E8494]">Share a few details to get started.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-8">
@@ -232,7 +232,7 @@ export default function PlanPage() {
                 <input type="number" name="budget" value={formData.budget}
                   onChange={handleChange} min="0" placeholder="e.g. 50000"
                   className={inputClass} />
-                <p className="text-xs text-[#929B91] mt-2">
+                <p className="text-xs text-[#8397A6] mt-2">
                   Enter the total budget for your group.
                 </p>
               </div>
@@ -247,7 +247,7 @@ export default function PlanPage() {
                 <option value="standard">Standard - Comfortable and balanced</option>
                 <option value="premium">Premium - Higher comfort and luxury</option>
               </select>
-              <p className="text-xs text-[#929B91] mt-2">
+              <p className="text-xs text-[#8397A6] mt-2">
                 This helps us estimate a realistic spending range for your trip.
               </p>
             </div>
@@ -290,11 +290,11 @@ export default function PlanPage() {
 
             <div className="pt-4">
               <button type="submit" disabled={isSubmitting}
-                className="w-full bg-[#183F32] hover:bg-[#285743] disabled:opacity-60 disabled:cursor-not-allowed text-[#F8F5ED] py-4 rounded-xl text-base font-medium transition-all duration-300 hover:shadow-lg">
+                className="w-full bg-[#0B3C5D] hover:bg-[#14577F] disabled:opacity-60 disabled:cursor-not-allowed text-[#F5F9FC] py-4 rounded-xl text-base font-medium transition-all duration-300 hover:shadow-lg">
                 {isSubmitting ? "Preparing Your Trip..." : "Create My Travel Plan"}
-                {!isSubmitting && <span className="ml-3 text-[#D7B875]">✧</span>}
+                {!isSubmitting && <span className="ml-3 text-[#FF9F7A]">✧</span>}
               </button>
-              <p className="text-center text-xs text-[#929B91] mt-4">
+              <p className="text-center text-xs text-[#8397A6] mt-4">
                 Your next unforgettable journey starts with one click.
               </p>
             </div>

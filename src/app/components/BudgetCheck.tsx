@@ -37,14 +37,14 @@ export default function BudgetCheck({ budget, level, travellers, nights, km, tic
   const left = budget - total;
 
   return (
-    <div className="rounded-3xl bg-[#183F32] p-8 text-[#F8F5ED]">
+    <div className="rounded-3xl bg-[#0B3C5D] p-8 text-[#F5F9FC]">
       <h2 className="mb-5 text-3xl font-serif">Budget Check</h2>
 
       <label className="mb-6 block text-sm">
         Your actual round-trip fare, if you know it (₹)
         <input type="number" min="0" value={journey || ""}
           onChange={(e) => setJourney(Math.max(0, Number(e.target.value)))}
-          className="mt-2 block rounded-xl bg-white px-4 py-3 text-[#183F32]" />
+          className="mt-2 block rounded-xl bg-white px-4 py-3 text-[#0B3C5D]" />
       </label>
 
       {rows.map(([name, amount]) => (
@@ -56,19 +56,19 @@ export default function BudgetCheck({ budget, level, travellers, nights, km, tic
         </p>
       ))}
 
-      <p className="mt-4 flex justify-between border-t border-[#49675B] pt-4 text-xl font-semibold">
+      <p className="mt-4 flex justify-between border-t border-[#2E5E7E] pt-4 text-xl font-semibold">
         <span>Estimated total</span>
         <span>{rupees(total)}</span>
       </p>
 
       {budget > 0 && (
-        <p className="mt-4 text-[#D7B875]">
+        <p className="mt-4 text-[#FF9F7A]">
           {left >= 0
             ? `Within budget, with about ${rupees(left)} to spare.`
             : `Over budget by about ${rupees(-left)}. Try a lower budget level or fewer nights.`}
         </p>
       )}
-    <p className="mt-3 text-sm text-[#D4DDD5]">Fare is a rough distance-based estimate, not a ticket price.</p>
+    <p className="mt-3 text-sm text-[#D6E4EE]">Fare is a rough distance-based estimate, not a ticket price.</p>
     </div>
   );
 }

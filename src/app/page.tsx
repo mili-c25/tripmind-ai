@@ -3,7 +3,7 @@ import Navbar from "./components/Navbar";
 
 export default function Home() {
   return (
-    <main id="top" className="min-h-screen bg-[#F8F5ED]">
+    <main id="top" className="min-h-screen bg-[#F5F9FC]">
 
       {/* ================= 1. NAVBAR ================= */}
       <Navbar />
@@ -13,9 +13,9 @@ export default function Home() {
       <section className="relative isolate overflow-hidden">
 
         {/* Decorative Background */}
-        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full border border-[#D7B875]/20 pointer-events-none" />
+        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full border border-[#FF9F7A]/20 pointer-events-none" />
 
-        <div className="absolute top-20 right-20 w-48 h-48 rounded-full bg-[#D7B875]/10 blur-3xl pointer-events-none" />
+        <div className="absolute top-20 right-20 w-48 h-48 rounded-full bg-[#FF9F7A]/10 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-8 py-20 lg:py-28">
 
@@ -24,16 +24,16 @@ export default function Home() {
             {/* Left Content */}
             <div className="space-y-8">
 
-              <p className="text-sm tracking-[4px] uppercase text-[#A18A5A] font-medium">
+              <p className="text-sm tracking-[4px] uppercase text-[#D9572B] font-medium">
                 Your journey, thoughtfully planned
               </p>
 
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-serif leading-tight text-[#183F32]">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-serif leading-tight text-[#0B3C5D]">
                 Discover the
                 <br />
                 world beyond
                 <br />
-                <span className="italic text-[#B18A48]">
+                <span className="italic text-[#D9572B]">
                   ordinary.
                 </span>
               </h1>
@@ -48,14 +48,14 @@ export default function Home() {
 
                 <a
                   href="/plan"
-                  className="bg-[#183F32] text-white px-8 py-4 rounded-full hover:bg-[#285743] transition-all"
+                  className="bg-[#0B3C5D] text-white px-8 py-4 rounded-full hover:bg-[#14577F] transition-all"
                 >
                   Plan My Journey ↗
                 </a>
 
                 <a
                   href="/my-trips"
-                  className="border border-[#183F32]/30 text-[#183F32] px-8 py-4 rounded-full hover:bg-[#183F32]/5 transition-all"
+                  className="border border-[#0B3C5D]/30 text-[#0B3C5D] px-8 py-4 rounded-full hover:bg-[#0B3C5D]/5 transition-all"
                 >
                   Explore My Trips
                 </a>
@@ -83,7 +83,7 @@ export default function Home() {
               >
 
                 {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#183F32]/50 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B3C5D]/50 via-transparent to-transparent" />
 
                 {/* Gold Detail */}
                 <div className="absolute top-6 right-6 w-12 h-12 rounded-full border border-white/50" />
@@ -94,16 +94,16 @@ export default function Home() {
               {/* Featured Destination */}
               <div className="absolute bottom-6 left-6 right-6 bg-[#FFFEFA]/95 backdrop-blur-md rounded-2xl p-5 shadow-lg">
 
-                <p className="text-xs tracking-widest text-[#A18A5A] uppercase">
+                <p className="text-xs tracking-widest text-[#D9572B] uppercase">
                   Featured destination
                 </p>
 
-                <h3 className="text-2xl font-serif text-[#183F32] mt-2">
+                <h3 className="text-2xl font-serif text-[#0B3C5D] mt-2">
                   Santorini, Greece
                 </h3>
 
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[#B18A48]">⌖</span>
+                  <span className="text-[#D9572B]">⌖</span>
 
                   <p className="text-sm text-[#716F64]">
                     Aegean Sea · Mediterranean
@@ -120,7 +120,7 @@ export default function Home() {
 
 
       {/* ================= 3. DISCOVER DESTINATIONS ================= */}
-      <section className="bg-[#F1EDE3] py-24">
+      <section className="bg-[#E6F0F8] py-24">
 
         <div className="max-w-7xl mx-auto px-8">
 
@@ -129,13 +129,13 @@ export default function Home() {
 
             <div>
 
-              <p className="text-sm tracking-[4px] uppercase text-[#A18A5A] mb-4">
+              <p className="text-sm tracking-[4px] uppercase text-[#D9572B] mb-4">
                 Curated for curious souls
               </p>
 
-              <h2 className="text-4xl md:text-5xl font-serif text-[#183F32]">
+              <h2 className="text-4xl md:text-5xl font-serif text-[#0B3C5D]">
                 Discover somewhere
-                <span className="italic text-[#B18A48]">
+                <span className="italic text-[#D9572B]">
                   {" "}beautiful.
                 </span>
               </h2>
@@ -149,7 +149,7 @@ export default function Home() {
 
             <a
               href="/plan"
-              className="text-[#183F32] font-medium border-b border-[#B18A48] pb-2 w-fit hover:text-[#B18A48] transition"
+              className="text-[#0B3C5D] font-medium border-b border-[#D9572B] pb-2 w-fit hover:text-[#D9572B] transition"
             >
               Discover all destinations ↗
             </a>
@@ -294,20 +294,20 @@ export default function Home() {
 
 
       {/* ================= 4. WHY TRIPMIND AI ================= */}
-      <section className="bg-[#183F32] py-24">
+      <section className="bg-[#0B3C5D] py-24">
 
         <div className="max-w-7xl mx-auto px-8">
 
           {/* Section Heading */}
           <div className="text-center max-w-2xl mx-auto mb-16">
 
-            <p className="text-sm tracking-[4px] uppercase text-[#D7B875] mb-5">
+            <p className="text-sm tracking-[4px] uppercase text-[#FF9F7A] mb-5">
               The TripMind experience
             </p>
 
-            <h2 className="text-4xl md:text-5xl font-serif text-[#F8F5ED]">
+            <h2 className="text-4xl md:text-5xl font-serif text-[#F5F9FC]">
               Travel planning,
-              <span className="italic text-[#D7B875]">
+              <span className="italic text-[#FF9F7A]">
                 {" "}reimagined.
               </span>
             </h2>
@@ -324,13 +324,13 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
             {/* Feature 1 */}
-            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#D7B875]/50 transition-all duration-300">
+            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#FF9F7A]/50 transition-all duration-300">
 
-              <div className="w-12 h-12 rounded-xl bg-[#D7B875]/15 flex items-center justify-center text-[#D7B875] text-2xl mb-8">
+              <div className="w-12 h-12 rounded-xl bg-[#FF9F7A]/15 flex items-center justify-center text-[#FF9F7A] text-2xl mb-8">
                 ✧
               </div>
 
-              <h3 className="text-xl font-serif text-[#F8F5ED]">
+              <h3 className="text-xl font-serif text-[#F5F9FC]">
                 AI-powered itineraries
               </h3>
 
@@ -339,7 +339,7 @@ export default function Home() {
                 interests, preferences and travel style.
               </p>
 
-              <span className="block text-[#D7B875] mt-6 text-sm">
+              <span className="block text-[#FF9F7A] mt-6 text-sm">
                 Travel your way ↗
               </span>
 
@@ -347,13 +347,13 @@ export default function Home() {
 
 
             {/* Feature 2 */}
-            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#D7B875]/50 transition-all duration-300">
+            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#FF9F7A]/50 transition-all duration-300">
 
-              <div className="w-12 h-12 rounded-xl bg-[#D7B875]/15 flex items-center justify-center text-[#D7B875] text-2xl mb-8">
+              <div className="w-12 h-12 rounded-xl bg-[#FF9F7A]/15 flex items-center justify-center text-[#FF9F7A] text-2xl mb-8">
                 ₹
               </div>
 
-              <h3 className="text-xl font-serif text-[#F8F5ED]">
+              <h3 className="text-xl font-serif text-[#F5F9FC]">
                 Smart budget planning
               </h3>
 
@@ -362,7 +362,7 @@ export default function Home() {
                 experiences that suit your budget.
               </p>
 
-              <span className="block text-[#D7B875] mt-6 text-sm">
+              <span className="block text-[#FF9F7A] mt-6 text-sm">
                 Spend wisely ↗
               </span>
 
@@ -370,13 +370,13 @@ export default function Home() {
 
 
             {/* Feature 3 */}
-            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#D7B875]/50 transition-all duration-300">
+            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#FF9F7A]/50 transition-all duration-300">
 
-              <div className="w-12 h-12 rounded-xl bg-[#D7B875]/15 flex items-center justify-center text-[#D7B875] text-2xl mb-8">
+              <div className="w-12 h-12 rounded-xl bg-[#FF9F7A]/15 flex items-center justify-center text-[#FF9F7A] text-2xl mb-8">
                 ⌖
               </div>
 
-              <h3 className="text-xl font-serif text-[#F8F5ED]">
+              <h3 className="text-xl font-serif text-[#F5F9FC]">
                 Personalised discovery
               </h3>
 
@@ -385,7 +385,7 @@ export default function Home() {
                 what you love.
               </p>
 
-              <span className="block text-[#D7B875] mt-6 text-sm">
+              <span className="block text-[#FF9F7A] mt-6 text-sm">
                 Find inspiration ↗
               </span>
 
@@ -393,13 +393,13 @@ export default function Home() {
 
 
             {/* Feature 4 */}
-            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#D7B875]/50 transition-all duration-300">
+            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#FF9F7A]/50 transition-all duration-300">
 
-              <div className="w-12 h-12 rounded-xl bg-[#D7B875]/15 flex items-center justify-center text-[#D7B875] text-2xl mb-8">
+              <div className="w-12 h-12 rounded-xl bg-[#FF9F7A]/15 flex items-center justify-center text-[#FF9F7A] text-2xl mb-8">
                 ◷
               </div>
 
-              <h3 className="text-xl font-serif text-[#F8F5ED]">
+              <h3 className="text-xl font-serif text-[#F5F9FC]">
                 Effortless planning
               </h3>
 
@@ -408,7 +408,7 @@ export default function Home() {
                 together in one place.
               </p>
 
-              <span className="block text-[#D7B875] mt-6 text-sm">
+              <span className="block text-[#FF9F7A] mt-6 text-sm">
                 Plan with ease ↗
               </span>
 
@@ -436,18 +436,18 @@ export default function Home() {
         <div className="absolute inset-0 bg-[#102C23]/75" />
 
         {/* Decorative Gold Circle */}
-        <div className="absolute top-12 right-16 w-40 h-40 rounded-full border border-[#D7B875]/30 pointer-events-none" />
+        <div className="absolute top-12 right-16 w-40 h-40 rounded-full border border-[#FF9F7A]/30 pointer-events-none" />
 
         <div className="relative z-10 max-w-4xl mx-auto text-center">
 
-          <p className="text-sm tracking-[5px] uppercase text-[#D7B875] mb-6">
+          <p className="text-sm tracking-[5px] uppercase text-[#FF9F7A] mb-6">
             Your adventure begins here
           </p>
 
-          <h2 className="text-4xl md:text-6xl lg:text-7xl font-serif leading-tight text-[#F8F5ED]">
+          <h2 className="text-4xl md:text-6xl lg:text-7xl font-serif leading-tight text-[#F5F9FC]">
             Your next story
             <br />
-            starts <span className="italic text-[#D7B875]">here.</span>
+            starts <span className="italic text-[#FF9F7A]">here.</span>
           </h2>
 
           <p className="max-w-xl mx-auto mt-7 text-lg leading-8 text-white/80">
@@ -458,7 +458,7 @@ export default function Home() {
 
           <a
             href="/plan"
-            className="inline-flex items-center gap-3 mt-10 px-9 py-4 rounded-full bg-[#D7B875] text-[#183F32] font-medium hover:bg-[#E8D09A] hover:scale-105 transition-all duration-300 shadow-xl"
+            className="inline-flex items-center gap-3 mt-10 px-9 py-4 rounded-full bg-[#FF9F7A] text-[#0B3C5D] font-medium hover:bg-[#E8D09A] hover:scale-105 transition-all duration-300 shadow-xl"
           >
             Start Planning Your Journey
             <span>↗</span>
@@ -474,7 +474,7 @@ export default function Home() {
 
 
       {/* ================= 6. PREMIUM FOOTER ================= */}
-      <footer className="bg-[#102C23] text-[#F8F5ED]">
+      <footer className="bg-[#102C23] text-[#F5F9FC]">
 
         <div className="max-w-7xl mx-auto px-8 pt-20 pb-10">
 
@@ -485,7 +485,7 @@ export default function Home() {
 
               <div className="flex items-center gap-3 mb-6">
 
-                <div className="w-12 h-12 rounded-xl bg-[#183F32] border border-[#D7B875]/40 flex items-center justify-center text-[#D7B875] text-2xl">
+                <div className="w-12 h-12 rounded-xl bg-[#0B3C5D] border border-[#FF9F7A]/40 flex items-center justify-center text-[#FF9F7A] text-2xl">
                   ✧
                 </div>
 
@@ -494,7 +494,7 @@ export default function Home() {
                     TRIPMIND
                   </h2>
 
-                  <p className="text-[9px] tracking-[4px] text-[#D7B875]">
+                  <p className="text-[9px] tracking-[4px] text-[#FF9F7A]">
                     AI TRAVEL STUDIO
                   </p>
                 </div>
@@ -507,7 +507,7 @@ export default function Home() {
                 memories that last a lifetime.
               </p>
 
-              <p className="mt-7 text-sm italic font-serif text-[#D7B875]">
+              <p className="mt-7 text-sm italic font-serif text-[#FF9F7A]">
                 Travel beyond the ordinary.
               </p>
 
@@ -517,7 +517,7 @@ export default function Home() {
             {/* Explore Links */}
             <div>
 
-              <h3 className="text-sm tracking-[2px] uppercase text-[#D7B875] mb-7">
+              <h3 className="text-sm tracking-[2px] uppercase text-[#FF9F7A] mb-7">
                 Explore
               </h3>
 
@@ -526,7 +526,7 @@ export default function Home() {
                 <li>
                   <a
                     href="/"
-                    className="hover:text-[#D7B875] transition"
+                    className="hover:text-[#FF9F7A] transition"
                   >
                     Home
                   </a>
@@ -535,7 +535,7 @@ export default function Home() {
                 <li>
                   <a
                     href="/plan"
-                    className="hover:text-[#D7B875] transition"
+                    className="hover:text-[#FF9F7A] transition"
                   >
                     Plan Your Journey
                   </a>
@@ -544,7 +544,7 @@ export default function Home() {
                 <li>
                   <a
                     href="/my-trips"
-                    className="hover:text-[#D7B875] transition"
+                    className="hover:text-[#FF9F7A] transition"
                   >
                     My Trips
                   </a>
@@ -558,7 +558,7 @@ export default function Home() {
             {/* Discover */}
             <div>
 
-              <h3 className="text-sm tracking-[2px] uppercase text-[#D7B875] mb-7">
+              <h3 className="text-sm tracking-[2px] uppercase text-[#FF9F7A] mb-7">
                 Discover
               </h3>
 
@@ -585,13 +585,13 @@ export default function Home() {
                 © 2026 TripMind AI. All rights reserved.
               </p>
 
-              <p className="text-sm font-serif italic text-[#D7B875]">
+              <p className="text-sm font-serif italic text-[#FF9F7A]">
                 Every journey begins with a dream. ✧
               </p>
 
               <a
                 href="#top"
-                className="text-xs text-[#D8DDD5]/70 hover:text-[#D7B875] transition"
+                className="text-xs text-[#D8DDD5]/70 hover:text-[#FF9F7A] transition"
               >
                 Back to top ↑
               </a>
