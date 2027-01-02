@@ -32,12 +32,7 @@ export default function Navbar() {
             Explore
           </Link>
 
-          <Link
-            href="/my-trips"
-            className="text-sm text-[#46564B] hover:text-[#B18A48] transition-colors"
-          >
-            My Trips
-          </Link>
+          
 
           <Link
             href="/plan"
