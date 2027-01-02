@@ -63,7 +63,7 @@ const money = (amount: number | null, currency = "INR") =>
         maximumFractionDigits: 0,
       }).format(amount);
 
-const card = "bg-white rounded-3xl border border-[#D8E5EF] shadow-sm p-4 md:p-10";
+const card = "bg-white rounded-3xl border border-[#F6D5C3] shadow-sm p-4 md:p-10";
 
 export default function ResultsPage() {
   const [trip, setTrip] = useState<TripDetails | null>(null);
@@ -86,15 +86,15 @@ export default function ResultsPage() {
 
   if (isLoading || !trip) {
     return (
-      <main className="min-h-screen bg-[#F5F9FC]">
+      <main className="min-h-screen">
         <Navbar />
         <section className="min-h-[75vh] flex flex-col items-center justify-center px-6 text-center">
           {isLoading ? (
             <p className="text-[#556B7D]">Preparing your travel overview...</p>
           ) : (
             <>
-              <h1 className="text-4xl font-serif text-[#0B3C5D] mb-6">No Travel Plan Found</h1>
-              <Link href="/plan" className="bg-[#0B3C5D] text-[#F5F9FC] px-9 py-4 rounded-xl">
+              <h1 className="text-4xl font-serif text-[#3D1F47] mb-6">No Travel Plan Found</h1>
+              <Link href="/plan" className="bg-[#3D1F47] text-[#FFF8F1] px-9 py-4 rounded-xl">
                 Start Planning
               </Link>
             </>
@@ -124,23 +124,23 @@ export default function ResultsPage() {
   
 
   return (
-    <main className="min-h-screen bg-[#F5F9FC]">
+    <main className="min-h-screen">
       <Navbar />
 
       <section className="max-w-6xl mx-auto px-6 pt-16 pb-12">
-        <p className="text-sm tracking-[4px] uppercase text-[#D9572B] mb-4">Your journey starts here</p>
-        <h1 className="text-4xl md:text-6xl font-serif text-[#0B3C5D] mb-6">Your Travel Overview</h1>
+        <p className="text-sm tracking-[4px] uppercase text-[#C2410C] mb-4">Your journey starts here</p>
+        <h1 className="text-4xl md:text-6xl font-serif text-[#3D1F47] mb-6">Your Travel Overview</h1>
         <p className="text-[#556B7D]">
           Your upcoming adventure to{" "}
-          <span className="font-semibold text-[#0B3C5D]">{trip.destination}</span>.
+          <span className="font-semibold text-[#3D1F47]">{trip.destination}</span>.
         </p>
       </section>
 
       <section className="max-w-6xl mx-auto px-6 pb-16">
         <div className={card}>
           <div className="flex flex-col md:flex-row md:justify-between gap-5 mb-9">
-            <h2 className="text-3xl md:text-4xl font-serif text-[#0B3C5D]">{trip.destination}</h2>
-            <span className="bg-[#E6F0F8] text-[#0B3C5D] px-6 py-3 rounded-full text-sm w-fit">
+            <h2 className="text-3xl md:text-4xl font-serif text-[#3D1F47]">{trip.destination}</h2>
+            <span className="bg-[#FFEBDD] text-[#3D1F47] px-6 py-3 rounded-full text-sm w-fit">
               {travelStyles[trip.travelStyle] || trip.travelStyle}
             </span>
           </div>
@@ -148,24 +148,24 @@ export default function ResultsPage() {
             {overview.map(([label, value]) => (
               <div key={label} className="bg-[#FAFCFE] border border-[#E3EDF5] rounded-2xl p-6">
                 <p className="text-sm uppercase tracking-widest text-[#6E8494] mb-3">{label}</p>
-                <p className="text-lg font-semibold text-[#0B3C5D]">{value}</p>
+                <p className="text-lg font-semibold text-[#3D1F47]">{value}</p>
               </div>
             ))}
           </div>
           {trip.preferences && (
-            <p className="mt-9 border-t border-[#D8E5EF] pt-7 text-[#556B7D]">{trip.preferences}</p>
+            <p className="mt-9 border-t border-[#F6D5C3] pt-7 text-[#556B7D]">{trip.preferences}</p>
           )}
         </div>
       </section>
 
       <section className="max-w-6xl mx-auto px-6 pb-16">
-        <h2 className="text-3xl md:text-4xl font-serif text-[#0B3C5D] mb-8">Your Day-Wise Itinerary</h2>
+        <h2 className="text-3xl md:text-4xl font-serif text-[#3D1F47] mb-8">Your Day-Wise Itinerary</h2>
 
         {itinerary ? (
           <div className="space-y-7">
             <div className={card}>
               <p className="text-[#556B7D] leading-relaxed">{itinerary.tripSummary}</p>
-              <p className="mt-5 text-[#0B3C5D] font-semibold">
+              <p className="mt-5 text-[#3D1F47] font-semibold">
                 {isRuleBased
                   ? `Estimated activity cost (group): ${money(itinerary.estimatedActivityCostMin ?? null, itinerary.currency)} – ${money(itinerary.estimatedActivityCostMax ?? null, itinerary.currency)}`
                   : `Estimated total cost: ${money(itinerary.totalEstimatedCost, itinerary.currency)}`}
@@ -182,13 +182,13 @@ export default function ResultsPage() {
 
               return (
                 <div key={day.dayNumber} className={card}>
-                  <p className="text-sm uppercase tracking-widest text-[#D9572B] mb-2">
+                  <p className="text-sm uppercase tracking-widest text-[#C2410C] mb-2">
                     Day {day.dayNumber} · {formatDate(day.date)}
                   </p>
-                  <h3 className="text-2xl md:text-3xl font-serif text-[#0B3C5D] mb-6">{day.title}</h3>
+                  <h3 className="text-2xl md:text-3xl font-serif text-[#3D1F47] mb-6">{day.title}</h3>
 
                   {(isFirst || isLast) && (
-                    <p className="mb-4 rounded-xl bg-[#E6F0F8] p-4 text-sm text-[#3E5568]">
+                    <p className="mb-4 rounded-xl bg-[#FFEBDD] p-4 text-sm text-[#3E5568]">
                       {isFirst
                         ? "Arrival day: sightseeing starts about an hour after you arrive (8:00 AM assumed if left blank)."
                         : "Departure day: sightseeing ends about 2 hours before you leave (6:00 PM assumed if left blank)."}

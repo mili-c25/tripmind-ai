@@ -20,8 +20,8 @@ type TripFormData = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-[#D8E5EF] bg-[#FAFCFE] px-5 py-4 text-sm text-[#0B3C5D] outline-none focus:border-[#D9572B] transition";
-const labelClass = "block text-sm font-medium text-[#0B3C5D] mb-3";
+  "w-full rounded-xl border border-[#F6D5C3] bg-[#FAFCFE] px-5 py-4 text-sm text-[#3D1F47] outline-none focus:border-[#C2410C] transition";
+const labelClass = "block text-sm font-medium text-[#3D1F47] mb-3";
 
 export default function PlanPage() {
   const router = useRouter();
@@ -140,14 +140,14 @@ export default function PlanPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F9FC]">
+    <main className="min-h-screen">
       <Navbar />
 
       <section className="max-w-5xl mx-auto px-6 pt-16 pb-10 text-center">
-        <p className="text-sm tracking-[4px] text-[#D9572B] uppercase mb-4">
+        <p className="text-sm tracking-[4px] text-[#C2410C] uppercase mb-4">
           Your journey begins here
         </p>
-        <h1 className="text-4xl md:text-6xl font-serif text-[#0B3C5D] mb-5">
+        <h1 className="text-4xl md:text-6xl font-serif text-[#3D1F47] mb-5">
           Plan Your Next Adventure
         </h1>
         <p className="text-[#556B7D] text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
@@ -157,9 +157,9 @@ export default function PlanPage() {
       </section>
 
       <section className="max-w-5xl mx-auto px-6 pb-20">
-        <div className="bg-white rounded-3xl shadow-sm border border-[#D8E5EF] p-8 md:p-12">
+        <div className="bg-white rounded-3xl shadow-sm border border-[#F6D5C3] p-8 md:p-12">
           <div className="mb-10">
-            <h2 className="text-2xl font-serif text-[#0B3C5D] mb-2">
+            <h2 className="text-2xl font-serif text-[#3D1F47] mb-2">
               Let&apos;s design your journey
             </h2>
             <p className="text-sm text-[#6E8494]">Share a few details to get started.</p>
@@ -290,9 +290,9 @@ export default function PlanPage() {
 
             <div className="pt-4">
               <button type="submit" disabled={isSubmitting}
-                className="w-full bg-[#0B3C5D] hover:bg-[#14577F] disabled:opacity-60 disabled:cursor-not-allowed text-[#F5F9FC] py-4 rounded-xl text-base font-medium transition-all duration-300 hover:shadow-lg">
+                className="w-full bg-[#3D1F47] hover:bg-[#5A2F66] disabled:opacity-60 disabled:cursor-not-allowed text-[#FFF8F1] py-4 rounded-xl text-base font-medium transition-all duration-300 hover:shadow-lg">
                 {isSubmitting ? "Preparing Your Trip..." : "Create My Travel Plan"}
-                {!isSubmitting && <span className="ml-3 text-[#FF9F7A]">✧</span>}
+                {!isSubmitting && <span className="ml-3 text-[#FFB36B]">✧</span>}
               </button>
               <p className="text-center text-xs text-[#8397A6] mt-4">
                 Your next unforgettable journey starts with one click.
