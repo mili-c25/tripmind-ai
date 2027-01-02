@@ -1,79 +1,130 @@
 
+import Link from "next/link";
 import Navbar from "./components/Navbar";
+
+const destinations = [
+  {
+    name: "Amalfi Coast",
+    country: "ITALY",
+    description: "Coastal elegance & sunshine",
+    image:
+      "https://ik.imagekit.io/wlqi3rbiw/9c8257c4-d20f-4725-8a2f-5c8c348b5947?tr=w-1920",
+  },
+  {
+    name: "Kyoto",
+    country: "JAPAN",
+    description: "Culture, calm & tradition",
+    image:
+      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800",
+  },
+  {
+    name: "Swiss Alps",
+    country: "SWITZERLAND",
+    description: "Mountains & peaceful escapes",
+    image:
+      "https://images.unsplash.com/photo-1747170917266-213cc5af016a?auto=format&fit=crop&w=1200&q=80",
+  },
+  {
+    name: "Bali",
+    country: "INDONESIA",
+    description: "Tropical beauty & relaxation",
+    image:
+      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800",
+  },
+];
+
+const features = [
+  {
+    icon: "✧",
+    title: "AI-powered itineraries",
+    description:
+      "Create personalised travel plans based on your interests, preferences and travel style.",
+    accent: "bg-[#E9DED0]",
+  },
+  {
+    icon: "₹",
+    title: "Smart budget planning",
+    description:
+      "Organise your travel expenses and discover experiences that suit your budget.",
+    accent: "bg-[#DDE8DD]",
+  },
+  {
+    icon: "⌖",
+    title: "Personalised discovery",
+    description:
+      "Explore destinations and experiences that match what you love.",
+    accent: "bg-[#F2DFD3]",
+  },
+  {
+    icon: "◷",
+    title: "Effortless planning",
+    description:
+      "Bring your travel ideas, schedules and plans together in one place.",
+    accent: "bg-[#E9E3CC]",
+  },
+];
 
 export default function Home() {
   return (
-    <main id="top" className="min-h-screen">
-
-      {/* ================= 1. NAVBAR ================= */}
+    <main id="top" className="min-h-screen bg-[#FFF9F0] text-[#183F32]">
       <Navbar />
 
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden bg-[#FFF9F0]">
+        <div className="absolute -top-32 -right-20 w-96 h-96 rounded-full bg-[#E9DED0]/60 blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-[#DDE8DD]/70 blur-3xl" />
 
-      {/* ================= 2. HERO SECTION ================= */}
-      <section className="relative isolate overflow-hidden">
+        <div className="relative max-w-7xl mx-auto px-6 md:px-10 py-16 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+            <div className="space-y-7">
+              <div className="inline-flex items-center gap-3 rounded-full bg-[#E9EDE5] px-5 py-2.5">
+                <span className="w-2 h-2 rounded-full bg-[#C66B45]" />
+                <p className="text-xs tracking-[3px] uppercase text-[#183F32] font-semibold">
+                  Your journey starts here
+                </p>
+              </div>
 
-        {/* Decorative Background */}
-        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full border border-[#FFB36B]/20 pointer-events-none" />
-
-        <div className="absolute top-20 right-20 w-48 h-48 rounded-full bg-[#FFB36B]/10 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-8 py-20 lg:py-28">
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-
-            {/* Left Content */}
-            <div className="space-y-8">
-
-              <p className="text-sm tracking-[4px] uppercase text-[#C2410C] font-medium">
-                Your journey, thoughtfully planned
-              </p>
-
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-serif leading-tight text-[#3D1F47]">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-serif leading-[1.12] text-[#183F32]">
                 Discover the
                 <br />
                 world beyond
                 <br />
-                <span className="italic text-[#C2410C]">
+                <span className="italic text-[#C66B45]">
                   ordinary.
                 </span>
               </h1>
 
-              <p className="text-lg leading-8 text-[#716F64] max-w-lg">
+              <p className="text-lg leading-8 text-[#68776C] max-w-lg">
                 Every journey tells a story. Let AI help you
                 discover extraordinary destinations and create
                 travel experiences that are uniquely yours.
               </p>
 
-              <div className="flex flex-wrap gap-4">
-
-                <a
+              <div className="flex flex-wrap gap-4 pt-2">
+                <Link
                   href="/plan"
-                  className="bg-[#3D1F47] text-white px-8 py-4 rounded-full hover:bg-[#5A2F66] transition-all"
+                  className="bg-[#183F32] text-white px-8 py-4 rounded-full font-medium shadow-lg shadow-[#183F32]/15 hover:bg-[#C66B45] hover:-translate-y-1 transition-all duration-300"
                 >
                   Plan My Journey ↗
-                </a>
+                </Link>
 
-                <a
+                <Link
                   href="/my-trips"
-                  className="border border-[#3D1F47]/30 text-[#3D1F47] px-8 py-4 rounded-full hover:bg-[#3D1F47]/5 transition-all"
+                  className="border border-[#183F32]/30 text-[#183F32] px-8 py-4 rounded-full font-medium hover:bg-[#E9EDE5] hover:border-[#183F32] transition-all duration-300"
                 >
                   Explore My Trips
-                </a>
-
+                </Link>
               </div>
 
-              <p className="text-sm text-[#918875]">
+              <p className="text-sm text-[#8A9287] pt-2">
                 ✦ Smarter planning. More meaningful journeys.
               </p>
-
             </div>
 
-
-            {/* Right Image */}
-            <div className="relative">
-
+            {/* HERO IMAGE */}
+            <div className="relative group">
               <div
-                className="relative h-[450px] lg:h-[550px] rounded-[2rem] overflow-hidden shadow-2xl"
+                className="relative h-[440px] lg:h-[560px] rounded-[2rem] overflow-hidden shadow-2xl shadow-[#183F32]/15"
                 style={{
                   backgroundImage:
                     "url('https://images.unsplash.com/photo-1533105079780-92b9be482077?w=1200')",
@@ -81,349 +132,179 @@ export default function Home() {
                   backgroundPosition: "center",
                 }}
               >
+                <div className="absolute inset-0 bg-gradient-to-t from-[#183F32]/65 via-transparent to-transparent" />
 
-                {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#3D1F47]/50 via-transparent to-transparent" />
-
-                {/* Gold Detail */}
-                <div className="absolute top-6 right-6 w-12 h-12 rounded-full border border-white/50" />
-
+                <div className="absolute top-6 right-6 bg-[#FFF9F0]/90 backdrop-blur-sm rounded-full px-5 py-3">
+                  <span className="text-xs tracking-widest text-[#183F32] font-semibold">
+                    TRAVEL INSPIRED ✧
+                  </span>
+                </div>
               </div>
 
-
-              {/* Featured Destination */}
-              <div className="absolute bottom-6 left-6 right-6 bg-[#FFFEFA]/95 backdrop-blur-md rounded-2xl p-5 shadow-lg">
-
-                <p className="text-xs tracking-widest text-[#C2410C] uppercase">
+              <div className="absolute bottom-6 left-5 right-5 md:left-8 md:right-8 bg-[#FFF9F0]/95 backdrop-blur-md rounded-2xl p-5 shadow-xl border border-white/60 group-hover:-translate-y-2 transition-transform duration-300">
+                <p className="text-xs tracking-widest text-[#C66B45] uppercase font-semibold">
                   Featured destination
                 </p>
 
-                <h3 className="text-2xl font-serif text-[#3D1F47] mt-2">
+                <h3 className="text-2xl font-serif text-[#183F32] mt-2">
                   Santorini, Greece
                 </h3>
 
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[#C2410C]">⌖</span>
-
-                  <p className="text-sm text-[#716F64]">
-                    Aegean Sea · Mediterranean
-                  </p>
-                </div>
-
+                <p className="text-sm text-[#68776C] mt-2">
+                  ⌖ Aegean Sea · Mediterranean
+                </p>
               </div>
 
+              <div className="absolute -bottom-5 -right-3 md:-right-6 bg-[#C66B45] text-white rounded-full w-20 h-20 flex items-center justify-center text-center text-xs font-medium leading-4 shadow-lg rotate-12">
+                FIND
+                <br />
+                YOUR
+                <br />
+                ESCAPE
+              </div>
             </div>
-
           </div>
         </div>
       </section>
 
-
-      {/* ================= 3. DISCOVER DESTINATIONS ================= */}
-      <section className="bg-[#FFEBDD] py-24">
-
-        <div className="max-w-7xl mx-auto px-8">
-
-          {/* Section Heading */}
+      {/* DESTINATIONS */}
+      <section
+        id="destinations"
+        className="bg-[#E9EDE5] py-24 border-y border-[#183F32]/5"
+      >
+        <div className="max-w-7xl mx-auto px-6 md:px-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-
             <div>
-
-              <p className="text-sm tracking-[4px] uppercase text-[#C2410C] mb-4">
+              <p className="text-sm tracking-[4px] uppercase text-[#C66B45] mb-4 font-semibold">
                 Curated for curious souls
               </p>
 
-              <h2 className="text-4xl md:text-5xl font-serif text-[#3D1F47]">
+              <h2 className="text-4xl md:text-5xl font-serif text-[#183F32]">
                 Discover somewhere
-                <span className="italic text-[#C2410C]">
+                <span className="italic text-[#C66B45]">
                   {" "}beautiful.
                 </span>
               </h2>
 
-              <p className="text-[#716F64] mt-4 max-w-xl leading-7">
+              <p className="text-[#68776C] mt-4 max-w-xl leading-7">
                 From peaceful escapes to unforgettable adventures,
                 find inspiration for your next journey.
               </p>
-
             </div>
 
-            <a
+            <Link
               href="/plan"
-              className="text-[#3D1F47] font-medium border-b border-[#C2410C] pb-2 w-fit hover:text-[#C2410C] transition"
+              className="text-[#183F32] font-semibold border-b-2 border-[#C66B45] pb-2 w-fit hover:text-[#C66B45] transition"
             >
               Discover all destinations ↗
-            </a>
-
+            </Link>
           </div>
 
-
-          {/* Destination Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {destinations.map((destination) => (
+              <Link
+                href="/plan"
+                key={destination.name}
+                className="group block"
+              >
+                <div className="relative h-[370px] rounded-2xl overflow-hidden shadow-lg shadow-[#183F32]/10">
+                  <img
+                    src={destination.image}
+                    alt={`${destination.name}, ${destination.country}`}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                  />
 
-            {/* Amalfi Coast */}
-            <div className="group cursor-pointer">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#102C23]/90 via-[#102C23]/5 to-transparent" />
 
-              <div className="relative h-[360px] rounded-2xl overflow-hidden">
+                  <div className="absolute top-5 right-5 bg-[#FFF9F0]/90 text-[#183F32] rounded-full w-10 h-10 flex items-center justify-center group-hover:bg-[#D7B875] transition-colors">
+                    ↗
+                  </div>
 
-                <img
-                  src="https://ik.imagekit.io/wlqi3rbiw/9c8257c4-d20f-4725-8a2f-5c8c348b5947?tr=w-1920"
-                  alt="Amalfi Coast, Italy"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                />
+                  <div className="absolute bottom-6 left-5 text-white">
+                    <p className="text-xs tracking-widest uppercase text-[#E8C98A] font-semibold">
+                      {destination.country}
+                    </p>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#102C23]/80 via-transparent to-transparent" />
+                    <h3 className="text-2xl font-serif mt-2">
+                      {destination.name}
+                    </h3>
 
-                <div className="absolute bottom-6 left-5 text-white">
+                    <p className="text-sm text-white/85 mt-2">
+                      {destination.description}
+                    </p>
 
-                  <p className="text-xs tracking-widest uppercase text-[#E7C77B]">
-                    Italy
-                  </p>
-
-                  <h3 className="text-2xl font-serif mt-2">
-                    Amalfi Coast
-                  </h3>
-
-                  <p className="text-sm text-white/80 mt-2">
-                    Coastal elegance & sunshine
-                  </p>
-
+                    <span className="inline-block mt-4 text-sm text-[#E8C98A] opacity-0 group-hover:opacity-100 transition-opacity">
+                      Explore destination ↗
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </div>
-
-
-            {/* Kyoto */}
-            <div className="group cursor-pointer">
-
-              <div className="relative h-[360px] rounded-2xl overflow-hidden">
-
-                <img
-                  src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800"
-                  alt="Kyoto, Japan"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[#102C23]/80 via-transparent to-transparent" />
-
-                <div className="absolute bottom-6 left-5 text-white">
-
-                  <p className="text-xs tracking-widest uppercase text-[#E7C77B]">
-                    Japan
-                  </p>
-
-                  <h3 className="text-2xl font-serif mt-2">
-                    Kyoto
-                  </h3>
-
-                  <p className="text-sm text-white/80 mt-2">
-                    Culture, calm & tradition
-                  </p>
-
-                </div>
-              </div>
-            </div>
-
-
-            {/* Swiss Alps */}
-            <div className="group cursor-pointer">
-
-              <div className="relative h-[360px] rounded-2xl overflow-hidden">
-
-                <img
-                  src="https://images.unsplash.com/photo-1747170917266-213cc5af016a?auto=format&fit=crop&w=1200&q=80"
-                  alt="Swiss Alps, Switzerland"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[#102C23]/80 via-transparent to-transparent" />
-
-                <div className="absolute bottom-6 left-5 text-white">
-
-                  <p className="text-xs tracking-widest uppercase text-[#E7C77B]">
-                    Switzerland
-                  </p>
-
-                  <h3 className="text-2xl font-serif mt-2">
-                    Swiss Alps
-                  </h3>
-
-                  <p className="text-sm text-white/80 mt-2">
-                    Mountains & peaceful escapes
-                  </p>
-
-                </div>
-              </div>
-            </div>
-
-
-            {/* Bali */}
-            <div className="group cursor-pointer">
-
-              <div className="relative h-[360px] rounded-2xl overflow-hidden">
-
-                <img
-                  src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800"
-                  alt="Bali, Indonesia"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[#102C23]/80 via-transparent to-transparent" />
-
-                <div className="absolute bottom-6 left-5 text-white">
-
-                  <p className="text-xs tracking-widest uppercase text-[#E7C77B]">
-                    Indonesia
-                  </p>
-
-                  <h3 className="text-2xl font-serif mt-2">
-                    Bali
-                  </h3>
-
-                  <p className="text-sm text-white/80 mt-2">
-                    Tropical beauty & relaxation
-                  </p>
-
-                </div>
-              </div>
-            </div>
-
+              </Link>
+            ))}
           </div>
-
         </div>
       </section>
 
-
-      {/* ================= 4. WHY TRIPMIND AI ================= */}
-      <section className="bg-[#3D1F47] py-24">
-
-        <div className="max-w-7xl mx-auto px-8">
-
-          {/* Section Heading */}
+      {/* WHY TRIPMIND */}
+      <section id="why-tripmind" className="bg-[#183F32] py-24">
+        <div className="max-w-7xl mx-auto px-6 md:px-10">
           <div className="text-center max-w-2xl mx-auto mb-16">
-
-            <p className="text-sm tracking-[4px] uppercase text-[#FFB36B] mb-5">
+            <p className="text-sm tracking-[4px] uppercase text-[#E8C98A] mb-5 font-semibold">
               The TripMind experience
             </p>
 
-            <h2 className="text-4xl md:text-5xl font-serif text-[#FFF8F1]">
+            <h2 className="text-4xl md:text-5xl font-serif text-[#FFF9F0]">
               Travel planning,
-              <span className="italic text-[#FFB36B]">
+              <span className="italic text-[#E8C98A]">
                 {" "}reimagined.
               </span>
             </h2>
 
-            <p className="text-[#D8DDD5] mt-5 leading-7">
+            <p className="text-[#D4DFD4] mt-5 leading-7">
               Less time planning. More time experiencing.
               Discover a smarter, more personal way to travel.
             </p>
-
           </div>
 
-
-          {/* Feature Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {features.map((feature) => (
+              <div
+                key={feature.title}
+                className="group bg-[#FFF9F0] rounded-2xl p-7 hover:-translate-y-2 hover:shadow-2xl hover:shadow-black/20 transition-all duration-300"
+              >
+                <div
+                  className={`w-14 h-14 rounded-xl ${feature.accent} flex items-center justify-center text-[#183F32] text-2xl mb-8 group-hover:rotate-6 transition-transform`}
+                >
+                  {feature.icon}
+                </div>
 
-            {/* Feature 1 */}
-            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#FFB36B]/50 transition-all duration-300">
+                <h3 className="text-xl font-serif text-[#183F32]">
+                  {feature.title}
+                </h3>
 
-              <div className="w-12 h-12 rounded-xl bg-[#FFB36B]/15 flex items-center justify-center text-[#FFB36B] text-2xl mb-8">
-                ✧
+                <p className="text-sm text-[#68776C] mt-4 leading-7">
+                  {feature.description}
+                </p>
+
+                <Link
+                  href="/plan"
+                  className="block text-[#C66B45] font-semibold mt-6 text-sm hover:text-[#183F32] transition-colors"
+                >
+                  {feature.title === "AI-powered itineraries"
+                    ? "Travel your way ↗"
+                    : feature.title === "Smart budget planning"
+                      ? "Spend wisely ↗"
+                      : feature.title === "Personalised discovery"
+                        ? "Find inspiration ↗"
+                        : "Plan with ease ↗"}
+                </Link>
               </div>
-
-              <h3 className="text-xl font-serif text-[#FFF8F1]">
-                AI-powered itineraries
-              </h3>
-
-              <p className="text-sm text-[#D8DDD5]/75 mt-4 leading-7">
-                Create personalised travel plans based on your
-                interests, preferences and travel style.
-              </p>
-
-              <span className="block text-[#FFB36B] mt-6 text-sm">
-                Travel your way ↗
-              </span>
-
-            </div>
-
-
-            {/* Feature 2 */}
-            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#FFB36B]/50 transition-all duration-300">
-
-              <div className="w-12 h-12 rounded-xl bg-[#FFB36B]/15 flex items-center justify-center text-[#FFB36B] text-2xl mb-8">
-                ₹
-              </div>
-
-              <h3 className="text-xl font-serif text-[#FFF8F1]">
-                Smart budget planning
-              </h3>
-
-              <p className="text-sm text-[#D8DDD5]/75 mt-4 leading-7">
-                Organise your travel expenses and discover
-                experiences that suit your budget.
-              </p>
-
-              <span className="block text-[#FFB36B] mt-6 text-sm">
-                Spend wisely ↗
-              </span>
-
-            </div>
-
-
-            {/* Feature 3 */}
-            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#FFB36B]/50 transition-all duration-300">
-
-              <div className="w-12 h-12 rounded-xl bg-[#FFB36B]/15 flex items-center justify-center text-[#FFB36B] text-2xl mb-8">
-                ⌖
-              </div>
-
-              <h3 className="text-xl font-serif text-[#FFF8F1]">
-                Personalised discovery
-              </h3>
-
-              <p className="text-sm text-[#D8DDD5]/75 mt-4 leading-7">
-                Explore destinations and experiences that match
-                what you love.
-              </p>
-
-              <span className="block text-[#FFB36B] mt-6 text-sm">
-                Find inspiration ↗
-              </span>
-
-            </div>
-
-
-            {/* Feature 4 */}
-            <div className="group border border-white/15 rounded-2xl p-7 hover:bg-white/5 hover:border-[#FFB36B]/50 transition-all duration-300">
-
-              <div className="w-12 h-12 rounded-xl bg-[#FFB36B]/15 flex items-center justify-center text-[#FFB36B] text-2xl mb-8">
-                ◷
-              </div>
-
-              <h3 className="text-xl font-serif text-[#FFF8F1]">
-                Effortless planning
-              </h3>
-
-              <p className="text-sm text-[#D8DDD5]/75 mt-4 leading-7">
-                Bring your travel ideas, schedules and plans
-                together in one place.
-              </p>
-
-              <span className="block text-[#FFB36B] mt-6 text-sm">
-                Plan with ease ↗
-              </span>
-
-            </div>
-
+            ))}
           </div>
-
         </div>
       </section>
 
-
-      {/* ================= 5. YOUR NEXT JOURNEY CTA ================= */}
+      {/* FINAL CTA */}
       <section className="relative overflow-hidden py-28 px-6">
-
-        {/* Background Image */}
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{
@@ -432,60 +313,47 @@ export default function Home() {
           }}
         />
 
-        {/* Dark Overlay */}
-        <div className="absolute inset-0 bg-[#102C23]/75" />
+        <div className="absolute inset-0 bg-[#102C23]/70" />
 
-        {/* Decorative Gold Circle */}
-        <div className="absolute top-12 right-16 w-40 h-40 rounded-full border border-[#FFB36B]/30 pointer-events-none" />
+        <div className="absolute top-10 right-10 w-44 h-44 rounded-full border border-[#E8C98A]/40 pointer-events-none" />
 
         <div className="relative z-10 max-w-4xl mx-auto text-center">
-
-          <p className="text-sm tracking-[5px] uppercase text-[#FFB36B] mb-6">
+          <p className="text-sm tracking-[5px] uppercase text-[#E8C98A] mb-6 font-semibold">
             Your adventure begins here
           </p>
 
-          <h2 className="text-4xl md:text-6xl lg:text-7xl font-serif leading-tight text-[#FFF8F1]">
+          <h2 className="text-4xl md:text-6xl lg:text-7xl font-serif leading-tight text-white">
             Your next story
             <br />
-            starts <span className="italic text-[#FFB36B]">here.</span>
+            starts <span className="italic text-[#E8C98A]">here.</span>
           </h2>
 
-          <p className="max-w-xl mx-auto mt-7 text-lg leading-8 text-white/80">
+          <p className="max-w-xl mx-auto mt-7 text-lg leading-8 text-white/85">
             Dream about somewhere beautiful.
             We'll help you turn that dream into a journey
             worth remembering.
           </p>
 
-          <a
+          <Link
             href="/plan"
-            className="inline-flex items-center gap-3 mt-10 px-9 py-4 rounded-full bg-[#FFB36B] text-[#3D1F47] font-medium hover:bg-[#E8D09A] hover:scale-105 transition-all duration-300 shadow-xl"
+            className="inline-flex items-center gap-3 mt-10 px-9 py-4 rounded-full bg-[#E8C98A] text-[#183F32] font-semibold hover:bg-[#FFF9F0] hover:scale-105 transition-all duration-300 shadow-xl"
           >
-            Start Planning Your Journey
-            <span>↗</span>
-          </a>
+            Start Planning Your Journey ↗
+          </Link>
 
-          <p className="mt-7 text-sm text-white/60 tracking-wide">
+          <p className="mt-7 text-sm text-white/75 tracking-wide">
             Thoughtful journeys. Extraordinary memories.
           </p>
-
         </div>
-
       </section>
 
-
-      {/* ================= 6. PREMIUM FOOTER ================= */}
-      <footer className="bg-[#102C23] text-[#FFF8F1]">
-
-        <div className="max-w-7xl mx-auto px-8 pt-20 pb-10">
-
+      {/* FOOTER */}
+      <footer className="bg-[#102C23] text-[#FFF9F0]">
+        <div className="max-w-7xl mx-auto px-6 md:px-10 pt-20 pb-10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 pb-16">
-
-            {/* Brand */}
             <div className="lg:col-span-2">
-
               <div className="flex items-center gap-3 mb-6">
-
-                <div className="w-12 h-12 rounded-xl bg-[#3D1F47] border border-[#FFB36B]/40 flex items-center justify-center text-[#FFB36B] text-2xl">
+                <div className="w-12 h-12 rounded-xl bg-[#E8C98A] flex items-center justify-center text-[#183F32] text-2xl">
                   ✧
                 </div>
 
@@ -493,117 +361,81 @@ export default function Home() {
                   <h2 className="text-2xl font-serif tracking-wide">
                     TRIPMIND
                   </h2>
-
-                  <p className="text-[9px] tracking-[4px] text-[#FFB36B]">
+                  <p className="text-[9px] tracking-[4px] text-[#E8C98A]">
                     AI TRAVEL STUDIO
                   </p>
                 </div>
-
               </div>
 
-              <p className="max-w-sm text-sm leading-7 text-[#D8DDD5]/70">
+              <p className="max-w-sm text-sm leading-7 text-white/65">
                 Thoughtfully designed journeys, powered by AI.
                 Discover extraordinary destinations and create
                 memories that last a lifetime.
               </p>
 
-              <p className="mt-7 text-sm italic font-serif text-[#FFB36B]">
+              <p className="mt-7 text-sm italic font-serif text-[#E8C98A]">
                 Travel beyond the ordinary.
               </p>
-
             </div>
 
-
-            {/* Explore Links */}
             <div>
-
-              <h3 className="text-sm tracking-[2px] uppercase text-[#FFB36B] mb-7">
+              <h3 className="text-sm tracking-[2px] uppercase text-[#E8C98A] mb-7">
                 Explore
               </h3>
 
-              <ul className="space-y-4 text-sm text-[#D8DDD5]/75">
-
+              <ul className="space-y-4 text-sm text-white/70">
                 <li>
-                  <a
-                    href="/"
-                    className="hover:text-[#FFB36B] transition"
-                  >
+                  <Link href="/" className="hover:text-[#E8C98A] transition">
                     Home
-                  </a>
+                  </Link>
                 </li>
-
                 <li>
-                  <a
-                    href="/plan"
-                    className="hover:text-[#FFB36B] transition"
-                  >
+                  <Link href="/plan" className="hover:text-[#E8C98A] transition">
                     Plan Your Journey
-                  </a>
+                  </Link>
                 </li>
-
                 <li>
-                  <a
-                    href="/my-trips"
-                    className="hover:text-[#FFB36B] transition"
-                  >
+                  <Link href="/my-trips" className="hover:text-[#E8C98A] transition">
                     My Trips
-                  </a>
+                  </Link>
                 </li>
-
               </ul>
-
             </div>
 
-
-            {/* Discover */}
             <div>
-
-              <h3 className="text-sm tracking-[2px] uppercase text-[#FFB36B] mb-7">
+              <h3 className="text-sm tracking-[2px] uppercase text-[#E8C98A] mb-7">
                 Discover
               </h3>
 
-              <ul className="space-y-4 text-sm text-[#D8DDD5]/75">
-
+              <ul className="space-y-4 text-sm text-white/70">
                 <li>Amalfi Coast, Italy</li>
                 <li>Kyoto, Japan</li>
                 <li>Swiss Alps, Switzerland</li>
                 <li>Bali, Indonesia</li>
-
               </ul>
-
             </div>
-
           </div>
 
-
-          {/* Footer Bottom */}
           <div className="border-t border-white/10 pt-8">
-
             <div className="flex flex-col md:flex-row items-center justify-between gap-5">
-
-              <p className="text-xs text-[#D8DDD5]/50">
-                © 2026 TripMind AI. All rights reserved.
+              <p className="text-xs text-white/50">
+                © 2027 TripMind AI. All rights reserved.
               </p>
 
-              <p className="text-sm font-serif italic text-[#FFB36B]">
+              <p className="text-sm font-serif italic text-[#E8C98A]">
                 Every journey begins with a dream. ✧
               </p>
 
               <a
                 href="#top"
-                className="text-xs text-[#D8DDD5]/70 hover:text-[#FFB36B] transition"
+                className="text-xs text-white/70 hover:text-[#E8C98A] transition"
               >
                 Back to top ↑
               </a>
-
             </div>
-
           </div>
-
         </div>
-
       </footer>
-
     </main>
   );
 }
