@@ -1,31 +1,34 @@
 import { geo } from "./places";
 
+export type MealRequest = {
+  item: { place: any };
+  at: { lat: number; lon: number };
+  categories?: string;
+};
+
 const NOT_A_MEAL_PLACE = /supplier|caterer|sweets?\b|wine|liquor|\bpaan\b/i;
-export async function findRestaurant(
-  lat: number, lon: number, used: Set<string>, categories = "catering.restaurant"
-) {
-  let fallback: any;
 
-  // Search wider each time, until there is an unused place
-  for (const radius of [2000, 5000, 10000]) {
-    const list = await geo("/v2/places", {
-      categories: `${categories},catering.fast_food`,
-      filter: `circle:${lon},${lat},${radius}`,
-      bias: `proximity:${lon},${lat}`,
-      limit: "40",
-    });
-   const named = list.filter((p: any) => p.name && !NOT_A_MEAL_PLACE.test(p.name));
-    fallback ??= named[0];
-    const pick = named.find((p: any) => !used.has(p.name));
+const search = ({ at, categories = "catering.restaurant" }: MealRequest) =>
+  geo("/v2/places", {
+    categories: `${categories},catering.fast_food`,
+    filter: `circle:${at.lon},${at.lat},10000`,
+    bias: `proximity:${at.lon},${at.lat}`,
+    limit: "40",
+  });
 
-    if (pick) {
+export async function fillMeals(requests: MealRequest[]) {
+  const used = new Set<string>();
+
+  for (let i = 0; i < requests.length; i += 4) {
+    const batch = requests.slice(i, i + 4);
+    const lists = await Promise.all(batch.map(search));
+
+    batch.forEach(({ item }, j) => {
+      const named = lists[j].filter((p: any) => p.name && !NOT_A_MEAL_PLACE.test(p.name));
+      const pick = named.find((p: any) => !used.has(p.name)) ?? named[0];
+      if (!pick) return;
       used.add(pick.name);
-      return { name: pick.name, lat: pick.lat, lon: pick.lon, address: pick.formatted };
-    }
+      item.place = { name: pick.name, lat: pick.lat, lon: pick.lon, address: pick.formatted };
+    });
   }
-
-  // Repeating a restaurant is better than showing none
-  return fallback
-    ? { name: fallback.name, lat: fallback.lat, lon: fallback.lon, address: fallback.formatted }
-    : null;
 }

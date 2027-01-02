@@ -2,7 +2,9 @@ const KEY = process.env.GEOAPIFY_API_KEY!;
 
 export async function geo(path: string, params: Record<string, string>) {
   const qs = new URLSearchParams({ ...params, apiKey: KEY });
+  const start = Date.now();
   const res = await fetch(`https://api.geoapify.com${path}?${qs}`);
+  console.log(`${path} ${res.status} ${Date.now() - start}ms`);
   if (!res.ok) throw new Error(`Geoapify error ${res.status}`);
   return (await res.json()).features.map((f: any) => f.properties);
 }

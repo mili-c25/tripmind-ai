@@ -333,7 +333,9 @@ export async function POST(request: NextRequest) {
     // resolved destination type.
 
     // Temporary list, only for testing Puri
+console.time("Gemini");
 const mustSee = await suggestMustSee(resolvedDestination.locationLabel);
+console.timeEnd("Gemini");
 
 const discoveredPlaces = await fetchVerifiedPlaces(
   resolvedDestination.locationLabel,

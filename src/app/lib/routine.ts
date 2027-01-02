@@ -1,5 +1,5 @@
 import type { ItinerarySchedule } from "./itinerary-engine";
-import { findRestaurant } from "./restaurants";
+import { fillMeals, type MealRequest } from "./restaurants";
 import { geo } from "./places";
 
 type Point = { lat: number; lon: number };
@@ -27,7 +27,7 @@ const clock = (m: number) =>
 export async function buildRoutine(
   schedule: ItinerarySchedule, arrive: number, depart: number, hotel?: Point
 ) {
-  const used = new Set<string>();
+  const meals: MealRequest[] = [];
   const routine = [];
   let lastPoint: Point | undefined;
 
@@ -44,12 +44,16 @@ export async function buildRoutine(
     }));
     const plan: any[] = [];
 
-    const meal = async (type: string, time: number, at: Point, categories?: string) =>
-      plan.push({ time: clock(time), type, place: await findRestaurant(at.lat, at.lon, used, categories) });
+    // Note each meal now; restaurants are searched together at the end
+    const meal = (type: string, time: number, at: Point, categories?: string) => {
+      const item = { time: clock(time), type, place: null };
+      plan.push(item);
+      meals.push({ item, at, categories });
+    };
 
     if (stops.length) {
       if (start === 540 && end >= 540) {
-        await meal("breakfast", 480, hotel ?? stops[0], "catering.cafe,catering.restaurant");
+        meal("breakfast", 480, hotel ?? stops[0], "catering.cafe,catering.restaurant");
       }
       let now = start;
       let last: Point = hotel ?? stops[0];
@@ -57,7 +61,7 @@ export async function buildRoutine(
 
       for (const stop of stops) {
         if (!hadLunch && now >= 750) {
-          await meal("lunch", now, last);
+          meal("lunch", now, last);
           now += 60;
           hadLunch = true;
         }
@@ -71,17 +75,18 @@ export async function buildRoutine(
 
       if (!hadLunch && end >= 780) {
         now = Math.max(now, 780);
-        await meal("lunch", now, last);
+        meal("lunch", now, last);
         now += 60;
       }
-      if (!isLast || end >= 1200) await meal("dinner", Math.max(now, 1200), hotel ?? last);
+      if (!isLast || end >= 1200) meal("dinner", Math.max(now, 1200), hotel ?? last);
       lastPoint = last;
     } else if (isLast && depart > 540 && (hotel ?? lastPoint)) {
-      await meal("breakfast", 480, (hotel ?? lastPoint)!, "catering.cafe,catering.restaurant");
+      meal("breakfast", 480, (hotel ?? lastPoint)!, "catering.cafe,catering.restaurant");
     }
 
     routine.push({ dayNumber: day.dayNumber, date: day.date, plan });
   }
 
+  await fillMeals(meals);
   return routine;
 }
